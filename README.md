@@ -30,11 +30,14 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
 ### Simulated input method (optional)
 A second input mode, **Input → Simulated IME**, sits alongside the default direct mode. You still type on an ordinary English keyboard with no system input method turned on. Glotkey simulates the real keyboard or IME of the language inside the page, so practice feels like typing that language for real. The text you type toward is the original script, and accents must be exact.
 
-- **日本語: romaji kana IME.**
-  - Romaji turns into underlined, unconfirmed kana as you type. It handles `kk` → `っk`, `nn` / `n'` → `ん`, `kya`-style combinations, and `-` → `ー`.
-  - `Space` or `Tab` converts to a candidate list built from the word list plus common homophones (天気 / 転機, 朝 / 麻 …).
-  - `Space`, `Tab`, `Shift+Tab` or `↑↓` move through candidates, `1`–`9` pick one directly, and `Enter` commits.
-  - `Esc` or `Backspace` cancels a conversion. `F7` / `F6` switch to katakana / hiragana.
+- **日本語: modelled on the Windows Japanese IME (MS-IME).** Choose how you type under **Japanese keys**:
+  - **Romaji** (default): romaji becomes kana as you type. It handles `kk` → `っk`, `nn` / `n'` → `ん`, `kya`-style combinations, `-` → `ー`, and `,` `.` → `、` `。`. Shift+letter stays a capital, as in MS-IME.
+  - **Kana (JIS):** each key types the kana printed on a JIS keyboard (`q` → た, `w` → て, `a` → ち …). The two keys right of `P` are ゛ and ゜ (か + ゛ → が), and Shift gives small kana (`3` → ぁ, `z` → っ, `7` → ゃ). On US keyboards, which have no ¥ or ろ key, `` ` `` types ー and `` Shift+` `` types ろ.
+  - **Inline composition:** text appears at the cursor with a dotted underline. `←` `→` `Home` `End` `Delete` edit inside the unconfirmed kana.
+  - **Clause (文節) conversion:** type a whole phrase, then press `Space`. The first `Space` converts in place, and a second `Space` opens the candidate window (with a page counter). `1`–`9` pick a candidate for the current clause, `←` `→` move between clauses, `Shift+←` `→` resize the current clause, and `Enter` commits everything. Typing on also confirms. `Esc` / `Backspace` go back to kana.
+  - **Predictions:** after two kana, likely words appear under the text. `Tab` / `↓` select one and `Enter` commits it.
+  - **F6–F10:** hiragana, katakana, half-width katakana, full-width letters and half-width letters.
+  - Candidates come from the word list, every sentence chunk, and common homophones (天気 / 転機, 朝 / 麻 …).
 - **한국어: Dubeolsik (두벌식) keyboard.**
   - Each key is a jamo (`q` → ㅂ, `w` → ㅈ …), and `Shift` gives the double consonants (ㅃ ㅉ ㄸ ㄲ ㅆ) and ㅒ ㅖ.
   - Syllables assemble as you type, including compound vowels and finals. A final consonant moves to the next syllable when a vowel follows (닭 + ㅏ → 달가).
@@ -85,7 +88,7 @@ In **Simulated IME** mode:
 
 | Practice language | Simulated input | You produce | Shown above the word |
 |---|---|---|---|
-| 日本語 Japanese | Romaji kana IME | 漢字・かな (convert and confirm) | reading in kana |
+| 日本語 Japanese | MS-IME style IME, romaji or JIS kana keys | 漢字・かな (convert and confirm) | reading in kana |
 | 한국어 Korean | Dubeolsik keyboard | 한글 | — |
 | Français / Español / Deutsch | US-International dead keys | the text with exact accents | — |
 | English / 中文 | not available (direct input) | — | — |
@@ -95,7 +98,7 @@ In **Simulated IME** mode:
 | Key | Action |
 |---|---|
 | `Tab` | New text |
-| `Shift+Tab` | New text in the Japanese simulated IME, where `Tab` belongs to the IME (convert and pick candidates). It only starts a new text while nothing is being composed. |
+| `Shift+Tab` | New text in the Japanese simulated IME, where `Tab` belongs to the IME (predictions and candidates). It only starts a new text while nothing is being composed. |
 | `Esc` | Retry the same text, or close the stats and customizer panels |
 
 ## Run it locally

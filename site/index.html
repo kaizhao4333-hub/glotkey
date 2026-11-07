@@ -276,6 +276,31 @@ button, input, select, textarea { font:inherit; color:inherit; }
 .comp.ime .cands li.on { background:var(--accent); color:var(--accent-ink); }
 .comp.ime .cands li.on b { color:inherit; opacity:.75; }
 :root[data-style="aurora"] .comp.ime .pre, :root[data-style="aurora"] .comp.ime .cands { background:color-mix(in srgb, var(--fg) 8%, var(--bg)); }
+/* Japanese: inline composition at the caret like MS-IME — dotted underline while typing,
+   thin underline per clause and a thick one on the focused clause while converting */
+.comp.ime[data-lang="ja"] { line-height:1.35; font-family:var(--latin), var(--cjk-jp), sans-serif; white-space:nowrap; }
+.comp.ime[data-lang="ja"] .pre {
+  padding:0; border:0; border-radius:0; box-shadow:none; background:var(--bg); color:var(--fg);
+  text-decoration:underline dotted var(--fg); text-decoration-thickness:2px; text-underline-offset:.2em;
+}
+.comp.ime[data-lang="ja"] .pre.conv { text-decoration:none; background:var(--bg); }
+.comp.ime .sg { text-decoration:underline solid var(--muted); text-decoration-thickness:1px; text-underline-offset:.2em; margin-right:.12em; }
+.comp.ime .sg.on { text-decoration-color:var(--fg); text-decoration-thickness:3px; background:color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+.comp.ime .pc { display:inline-block; width:2px; height:1.05em; margin:0 -1px; vertical-align:-.12em; background:var(--accent); animation:blink 1.05s step-end infinite; }
+.stage.ime-busy .caret { opacity:0; }
+.comp.ime .cw {
+  position:absolute; top:calc(100% + .3em); left:0; min-width:5.5em; padding:.2em; font-size:.58em; line-height:1.45;
+  background:var(--bg); border:1px solid var(--line); border-radius:min(var(--radius), 6px);
+  box-shadow:0 10px 26px color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.comp.ime .cw ol { list-style:none; margin:0; padding:0; }
+.comp.ime .cw li { display:flex; align-items:baseline; gap:.65em; padding:.1em .6em .1em .45em; border-radius:min(var(--radius), 4px); }
+.comp.ime .cw b { font:500 .72em var(--font-ui); color:var(--muted); min-width:.7em; }
+.comp.ime .cw li.on { background:var(--accent); color:var(--accent-ink); }
+.comp.ime .cw li.on b { color:inherit; opacity:.75; }
+.comp.ime .cw-f { font:500 .62em var(--font-ui); color:var(--muted); text-align:right; padding:.25em .5em .05em; border-top:1px solid var(--line); margin-top:.2em; }
+.comp.ime .pw li { padding-left:.6em; }
+:root[data-style="aurora"] .comp.ime .cw { background:color-mix(in srgb, var(--fg) 8%, var(--bg)); }
 .opt:disabled { opacity:.38; cursor:not-allowed; }
 .sv-input { align-self:flex-start; width:max-content; margin-bottom:10px; }
 #ta {
@@ -888,12 +913,15 @@ const I18N = {
   inputL:     ['输入方式', 'Input', '入力方式', '입력 방식', 'Saisie', 'Entrada', 'Eingabe'],
   inDirect:   ['直接输入', 'Direct', '直接入力', '직접 입력', 'Directe', 'Directa', 'Direkt'],
   inIme:      ['模拟输入法', 'Simulated IME', 'IME シミュレーション', '입력기 시뮬레이션', 'IME simulé', 'IME simulado', 'Simulierte IME'],
-  sImeJa:     ['罗马字假名输入法', 'Romaji kana IME', 'ローマ字かな入力', '로마자 가나 입력', 'IME romaji → kana', 'IME romaji → kana', 'Romaji-Kana-IME'],
+  sImeJa:     ['日文输入法（MS-IME）', 'Japanese IME (MS-IME)', '日本語 IME（MS-IME）', '일본어 입력기(MS-IME)', 'IME japonais (MS-IME)', 'IME japonés (MS-IME)', 'Japanische IME (MS-IME)'],
   sImeKo:     ['두벌식键盘', 'Dubeolsik keyboard', '2ボル式キーボード', '두벌식 자판', 'Clavier Dubeolsik', 'Teclado Dubeolsik', 'Dubeolsik-Tastatur'],
   sImeDead:   ['US 国际键盘死键', 'US-International dead keys', 'US インターナショナル配列のデッドキー', 'US 국제 자판 데드 키', 'Touches mortes US International', 'Teclas muertas EE. UU. internacional', 'US-International-Tottasten'],
   imeNA:      ['{lang} 没有需要模拟的输入法，这里沿用直接输入。', '{lang} has no input method to simulate, so it uses direct input.', '{lang}にはシミュレーションする IME がないため、直接入力になります。', '{lang}에는 시뮬레이션할 입력기가 없어 직접 입력으로 연습합니다.', '{lang} n’a pas d’IME à simuler : la saisie directe est utilisée.', '{lang} no tiene un IME que simular, así que se usa la entrada directa.', 'Für {lang} gibt es keine Eingabemethode zu simulieren, daher wird direkt getippt.'],
   imeNAzh:    ['中文暂不提供模拟输入法，这里沿用直接输入拼音。', 'A simulated Chinese IME isn’t available, so Chinese uses direct pinyin input.', '中国語の IME シミュレーションは未対応のため、ピンインの直接入力になります。', '중국어 입력기 시뮬레이션은 제공하지 않아 병음 직접 입력으로 연습합니다.', 'Pas d’IME chinois simulé : le chinois se tape directement en pinyin.', 'No hay IME chino simulado: el chino se escribe directamente en pinyin.', 'Für Chinesisch gibt es keine simulierte IME, es wird direkt in Pinyin getippt.'],
-  imeTabJa:   ['输入中 Tab / Shift+Tab 也用来转换和前后切换候选。', 'While composing, Tab / Shift+Tab also convert and move forward / back through candidates.', '入力中は Tab / Shift+Tab でも変換・候補の前後移動ができます。', '입력 중에는 Tab / Shift+Tab으로도 변환하고 후보를 앞뒤로 옮깁니다.', 'Pendant la saisie, Tab / Maj+Tab convertissent aussi et parcourent les candidats.', 'Mientras escribes, Tab / Mayús+Tab también convierten y recorren los candidatos.', 'Beim Eingeben wandeln auch Tab / Umschalt+Tab um und blättern durch die Kandidaten.'],
+  imePredHint:['Tab 选择', 'Tab to select', 'Tab キーで選択', 'Tab으로 선택', 'Tab pour choisir', 'Tab para elegir', 'Tab zum Auswählen'],
+  jaKb:       ['日文按键', 'Japanese keys', '入力方法', '일본어 키', 'Touches japonaises', 'Teclas japonesas', 'Japanische Tasten'],
+  jaRoma:     ['罗马字输入', 'Romaji', 'ローマ字入力', '로마자 입력', 'Romaji', 'Romaji', 'Romaji'],
+  jaKana:     ['假名输入（JIS）', 'Kana (JIS)', 'かな入力', '가나 입력(JIS)', 'Kana (JIS)', 'Kana (JIS)', 'Kana (JIS)'],
   imePriv:    ['按键只在本页面内转换，不保存也不上传。', 'Keys are converted only on this page and are never stored or sent.', 'キー入力はこのページ内で変換されるだけで、保存も送信もされません。', '키 입력은 이 페이지 안에서만 변환되며 저장하거나 전송하지 않습니다.', 'Les touches sont converties uniquement dans cette page, sans être enregistrées ni envoyées.', 'Las teclas se convierten solo en esta página; no se guardan ni se envían.', 'Tasten werden nur auf dieser Seite umgewandelt und weder gespeichert noch gesendet.'],
   imeWarnSim: ['检测到系统输入法正在组字。“模拟输入法”由网页自己转换，请关掉系统输入法、用英文键盘输入（中文输入法可按 {shift} 切到英文）。',
                'Your system input method is composing text. The simulated IME does the conversion itself, so turn the system IME off and type on an English keyboard.',
@@ -919,13 +947,28 @@ const TIPS = {
 };
 /* Tip for the simulated input method, by IME kind */
 const IME_TIPS = {
-  ja: ['模拟日文输入法：用英文键盘打罗马字，实时变成假名；按空格转换，再按空格或 ↑↓ 换候选，数字键直接选，回车上屏。ん 打 nn 或 n\'，促音双写辅音（kk → っk），F7 转片假名。上方小字是读音。',
-       'Simulated Japanese IME: type romaji on an English keyboard and it turns into kana as you go. Space converts, Space or ↑↓ moves through candidates, number keys pick one, Enter commits. Type ん as nn or n\', double a consonant for っ (kk), F7 for katakana. The reading is shown above.',
-       '日本語 IME のシミュレーションです。英字キーボードでローマ字を打つとその場でかなになります。スペースで変換、スペースか ↑↓ で候補を移動、数字キーで選択、Enter で確定。ん は nn か n\'、っ は子音を重ねて（kk）、F7 でカタカナ。上は読みです。',
-       '일본어 입력기 시뮬레이션: 영문 자판으로 로마자를 치면 바로 가나로 바뀝니다. 스페이스로 변환, 스페이스나 ↑↓로 후보 이동, 숫자 키로 선택, Enter로 확정. ん은 nn 또는 n\', っ는 자음 두 번(kk), F7은 가타카나. 위에 읽는 법이 표시됩니다.',
-       'IME japonais simulé : tapez en romaji sur un clavier anglais, le texte devient kana au fil de la frappe. Espace convertit, Espace ou ↑↓ parcourt les candidats, les chiffres en choisissent un, Entrée valide. ん = nn ou n\', っ = consonne doublée (kk), F7 pour les katakana. La lecture est affichée au-dessus.',
-       'IME japonés simulado: escribe romaji en un teclado inglés y se convierte en kana al instante. Espacio convierte, Espacio o ↑↓ recorre los candidatos, los números eligen uno, Intro confirma. ん = nn o n\', っ = consonante doble (kk), F7 para katakana. La lectura aparece arriba.',
-       'Simulierte japanische IME: Tippe Romaji auf einer englischen Tastatur, es wird sofort zu Kana. Leertaste wandelt um, Leertaste oder ↑↓ wechselt den Kandidaten, Ziffern wählen direkt, Enter bestätigt. ん = nn oder n\', っ = doppelter Konsonant (kk), F7 für Katakana. Die Lesung steht darüber.'],
+  /* Japanese = one of the two key layouts below, then the shared MS-IME conversion text */
+  jaRoma: ['模拟 Windows 日文输入法（MS-IME）· 罗马字输入：打罗马字实时变成假名，ん 打 nn 或 n\'，促音双写辅音（kk → っk），ー 用 -。',
+           'Simulated Windows Japanese IME (MS-IME), romaji input: romaji becomes kana as you type. Type ん as nn or n\', double a consonant for っ (kk), and ー as -.',
+           'Windows の日本語 IME（MS-IME）を再現・ローマ字入力：打ったそばからかなになります。ん は nn か n\'、っ は子音を重ねて（kk）、ー は - 。',
+           'Windows 일본어 입력기(MS-IME) 재현 · 로마자 입력: 치는 즉시 가나가 됩니다. ん은 nn 또는 n\', っ는 자음 두 번(kk), ー는 -.',
+           'IME japonais de Windows (MS-IME) simulé, saisie romaji : le romaji devient kana au fil de la frappe. ん = nn ou n\', っ = consonne doublée (kk), ー = -.',
+           'IME japonés de Windows (MS-IME) simulado, entrada romaji: el romaji se vuelve kana al escribir. ん = nn o n\', っ = consonante doble (kk), ー = -.',
+           'Simulierte japanische Windows-IME (MS-IME), Romaji-Eingabe: Romaji wird beim Tippen zu Kana. ん = nn oder n\', っ = doppelter Konsonant (kk), ー = -.'],
+  jaKana: ['模拟 Windows 日文输入法（MS-IME）· 假名输入（JIS 键盘）：每个键直接打出键帽上的假名（q→た w→て a→ち z→つ …），P 右边两个键是 ゛ ゜（か゛→が），Shift 打小字（3→ぁ z→っ 7→ゃ）。美式键盘没有 ¥ 和 ろ 键：用 ` 打 ー、Shift+` 打 ろ。',
+           'Simulated Windows Japanese IME (MS-IME), kana input (JIS layout): each key types the kana printed on it (q→た, w→て, a→ち, z→つ …). The two keys right of P are ゛ and ゜ (か゛→が), and Shift gives small kana (3→ぁ, z→っ, 7→ゃ). US keyboards have no ¥ or ろ key: type ー with ` and ろ with Shift+`.',
+           'Windows の日本語 IME（MS-IME）を再現・かな入力（JIS 配列）：キーに刻印されたかながそのまま入ります（q→た w→て a→ち z→つ …）。P の右の 2 キーが ゛ ゜（か゛→が）、Shift で小書き（3→ぁ z→っ 7→ゃ）。US キーボードには ¥ と ろ のキーがないので、` で ー、Shift+` で ろ。',
+           'Windows 일본어 입력기(MS-IME) 재현 · 가나 입력(JIS 배열): 키에 새겨진 가나가 그대로 입력됩니다(q→た w→て a→ち z→つ …). P 오른쪽 두 키가 ゛ ゜(か゛→が), Shift는 작은 글자(3→ぁ z→っ 7→ゃ). US 키보드에는 ¥·ろ 키가 없어 `로 ー, Shift+`로 ろ를 칩니다.',
+           'IME japonais de Windows (MS-IME) simulé, saisie kana (disposition JIS) : chaque touche tape le kana gravé dessus (q→た, w→て, a→ち, z→つ…). Les deux touches à droite de P sont ゛ et ゜ (か゛→が), Maj donne les petits kana (3→ぁ, z→っ, 7→ゃ). Sans touches ¥ et ろ sur un clavier US : ` pour ー, Maj+` pour ろ.',
+           'IME japonés de Windows (MS-IME) simulado, entrada kana (distribución JIS): cada tecla escribe el kana impreso en ella (q→た, w→て, a→ち, z→つ…). Las dos teclas a la derecha de P son ゛ y ゜ (か゛→が) y Mayús da kana pequeños (3→ぁ, z→っ, 7→ゃ). Sin teclas ¥ y ろ en un teclado US: ` para ー y Mayús+` para ろ.',
+           'Simulierte japanische Windows-IME (MS-IME), Kana-Eingabe (JIS-Belegung): Jede Taste tippt das aufgedruckte Kana (q→た, w→て, a→ち, z→つ …). Die zwei Tasten rechts von P sind ゛ und ゜ (か゛→が), Umschalt gibt kleine Kana (3→ぁ, z→っ, 7→ゃ). US-Tastaturen haben keine ¥- und ろ-Taste: ` für ー, Umschalt+` für ろ.'],
+  ja: ['空格转换（一次在行内，再按一次打开候选窗口），数字键选当前文节，回车确定，打下一个字时自动确定。可以整句连打再转换：←→ 切换文节，Shift+←→ 调整文节长短，Esc 回到假名。输入时出现预测候选，按 Tab 或 ↓ 选择。没转换时 ←→ 在假名里移动光标。F6–F10：平假名 / 片假名 / 半角片假名 / 全角英数 / 半角英数。上方小字是读音。',
+       'Space converts in place; a second Space opens the candidate window, number keys pick for the current clause, Enter commits, and typing on confirms automatically. You can type a whole phrase, then convert: ←→ move between clauses, Shift+←→ resize the current clause, Esc goes back to kana. Predictions appear as you type; pick one with Tab or ↓. Before converting, ←→ move the cursor in the kana. F6–F10: hiragana / katakana / half-width katakana / full-width / half-width letters. The reading is shown above.',
+       'スペースで変換（1 回目はその場で、2 回目で候補ウィンドウ）、数字キーで今の文節の候補を選び、Enter で確定。続けて打てば自動で確定します。文をまとめて打ってから変換でき、←→ で文節移動、Shift+←→ で文節の長さを調整、Esc でかなに戻ります。入力中の予測候補は Tab か ↓ で選択。変換前は ←→ でかなの中のカーソルを移動。F6〜F10：ひらがな／カタカナ／半角カナ／全角英数／半角英数。上は読みです。',
+       '스페이스로 변환(첫 번째는 그 자리에서, 두 번째에 후보 창), 숫자 키로 현재 문절 후보 선택, Enter로 확정, 이어서 치면 자동 확정됩니다. 문장을 한꺼번에 친 뒤 변환할 수 있고 ←→로 문절 이동, Shift+←→로 문절 길이 조절, Esc로 가나로 돌아갑니다. 입력 중 예측 후보는 Tab이나 ↓로 고릅니다. 변환 전에는 ←→로 가나 안의 커서를 옮깁니다. F6~F10: 히라가나 / 가타카나 / 반각 가나 / 전각 영숫자 / 반각 영숫자. 위에 읽는 법이 표시됩니다.',
+       'Espace convertit sur place ; un second Espace ouvre la fenêtre des candidats, les chiffres choisissent pour le segment courant, Entrée valide, et continuer à taper valide aussi. Vous pouvez taper une phrase entière puis convertir : ←→ changent de segment, Maj+←→ ajustent sa longueur, Échap revient aux kana. Des prédictions s’affichent ; choisissez avec Tab ou ↓. Avant conversion, ←→ déplacent le curseur dans les kana. F6–F10 : hiragana / katakana / katakana demi-chasse / pleine chasse / demi-chasse. La lecture est affichée au-dessus.',
+       'Espacio convierte en el sitio; un segundo Espacio abre la ventana de candidatos, los números eligen para el segmento actual, Intro confirma y seguir escribiendo también confirma. Puedes escribir una frase entera y luego convertir: ←→ cambian de segmento, Mayús+←→ ajustan su longitud, Esc vuelve al kana. Aparecen predicciones; elige con Tab o ↓. Antes de convertir, ←→ mueven el cursor en el kana. F6–F10: hiragana / katakana / katakana de ancho medio / ancho completo / ancho medio. La lectura aparece arriba.',
+       'Leertaste wandelt an Ort und Stelle um; ein zweites Mal öffnet das Kandidatenfenster, Ziffern wählen für das aktuelle Segment, Enter bestätigt, Weitertippen bestätigt ebenfalls. Du kannst einen ganzen Satz tippen und dann umwandeln: ←→ wechseln das Segment, Umschalt+←→ ändern seine Länge, Esc geht zurück zu Kana. Beim Tippen erscheinen Vorschläge; wähle mit Tab oder ↓. Vor dem Umwandeln bewegen ←→ den Cursor in den Kana. F6–F10: Hiragana / Katakana / Halbbreiten-Katakana / Vollbreite / Halbbreite. Die Lesung steht darüber.'],
   ko: ['模拟韩文两벌식（Dubeolsik）键盘：每个键对应一个字母（q→ㅂ, w→ㅈ … Shift+q→ㅃ），自动组合成音节，收音后面接元音会移到下一个音节。Backspace 按字母逐个删除。',
        'Simulated Korean Dubeolsik keyboard: each key is a jamo (q→ㅂ, w→ㅈ, …, Shift+q→ㅃ) and syllables assemble as you type; a final consonant moves to the next syllable when a vowel follows. Backspace removes one jamo at a time.',
        '韓国語 2ボル式キーボードのシミュレーションです。キーが字母に対応し（q→ㅂ, w→ㅈ…, Shift+q→ㅃ）、音節が自動で組み立てられます。パッチムの後に母音を打つと次の音節に移ります。Backspace は字母ごとに消えます。',
@@ -986,7 +1029,7 @@ const COLOR_KEYS = ['bg', 'fg', 'dim', 'accent', 'error'];
 const CUSTOM_VARS = ['--bg','--fg','--dim','--accent','--error','--surface','--muted','--line','--panel','--panel-border','--error-bg','--accent-ink','--b1','--b2','--b3','--latin','--cjk-sc','--cjk-jp','--cjk-kr','--text-size','color-scheme'];
 
 /* ---------------- settings ---------------- */
-const defaults = { lang:'en', mode:'time', time:30, words:25, fold:true, sound:false, style:'minimal', custom:null, ui:'', layout:'std', input:'direct' };
+const defaults = { lang:'en', mode:'time', time:30, words:25, fold:true, sound:false, style:'minimal', custom:null, ui:'', layout:'std', input:'direct', jaKana:'roma' };
 const settings = Object.assign({}, defaults, store.get('typeglot2-settings', {}));
 if (!(settings.ui in UI_IDX)) settings.ui = detectUi();
 uiLang = settings.ui;
@@ -995,6 +1038,7 @@ if (!TIMES.includes(settings.time)) settings.time = 30;
 if (settings.style !== 'custom' && !PRESETS.some(p => p.id === settings.style)) settings.style = 'minimal';
 if (settings.style === 'custom' && !settings.custom) settings.style = 'minimal';
 if (settings.input !== 'ime') settings.input = 'direct';
+if (settings.jaKana !== 'kana') settings.jaKana = 'roma';
 const save = () => store.set('typeglot2-settings', settings);
 
 /* Every language is typed directly on a plain keyboard — no input method.
@@ -1036,7 +1080,7 @@ const caret = document.createElement('div'); caret.className = 'caret idle';
 
 /* ---------------- test state ---------------- */
 let test = null, charEls = [], lineStep = 40, scrollPx = 0, timer = null, visibleLines = 3;
-let composing = false, compBase = 0, idleTimer = null;
+let composing = false, compBase = 0, idleTimer = null, caretX = 0;
 
 function pick(list, n, prev) {
   const out = []; let last = prev;
@@ -1160,8 +1204,11 @@ function place() {
   const sr = stage.getBoundingClientRect(), br = wordsEl.getBoundingClientRect();
   const px = br.left - sr.left + x, py = br.top - sr.top + y - scrollPx;
   ta.style.left = Math.max(0, Math.min(px, sr.width - 40)) + 'px'; ta.style.top = py + 'px';
+  caretX = Math.max(0, px);
   compEl.style.left = Math.max(0, Math.min(px, sr.width - 160)) + 'px';
-  compEl.style.top = (prof.ime ? py + r.height + 6 : py - 6) + 'px';
+  /* Japanese composes inline over the text like a real IME; Korean / dead keys show just under the caret. */
+  compEl.style.top = (prof.ime === 'ja' ? py : prof.ime ? py + r.height + 6 : py - 6) + 'px';
+  if (prof.ime === 'ja') jaFit();
 }
 function paint(from, to) {
   const t = test.target, ty = test.typed;
@@ -1354,10 +1401,69 @@ function jaReadFix(k, t) {
   }
   return v;
 }
+/* Every sentence chunk of the quotes is a known clause too, so a whole sentence can be typed and converted. */
+JA_Q.forEach(q => q.split(' ').forEach(tok => { const [t, r] = tok.split('|'); if (t && r) jdAddReading(jaReadFix(romaToKana(r), t), t); }));
 function jaCands(kana) {
   const out = (JDICT.get(kana) || []).slice();
   for (const c of [kana, toKata(kana)]) if (!out.includes(c)) out.push(c);
-  return out.slice(0, 9);
+  return out;
+}
+/* Clause (文節) segmentation like MS-IME: split a reading into dictionary clauses, fewest pieces first;
+   unknown stretches stay together as one kana clause. */
+function jaSegment(r) {
+  const n = r.length, best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0);
+  best[0] = 0;
+  for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - 24); j < i; j++) {
+    const piece = r.slice(j, i), c = best[j] + (JDICT.has(piece) ? 1 : 1 + piece.length);
+    if (c < best[i]) { best[i] = c; from[i] = j; }
+  }
+  const segs = [];
+  for (let i = n; i > 0; i = from[i]) segs.unshift(jaSeg(r.slice(from[i], i)));
+  return segs;
+}
+const jaSeg = read => ({ read, cands:jaCands(read), ci:0 });
+/* F6–F10 */
+const HALF_KANA = (() => {
+  const m = {};
+  for (let c = 0xFF66; c <= 0xFF9D; c++) {
+    const h = String.fromCharCode(c);
+    for (const s of [h, h + 'ﾞ', h + 'ﾟ']) { const f = s.normalize('NFKC'); if (f.length === 1 && !m[f]) m[f] = s; }
+  }
+  m['ー'] = 'ｰ'; m['、'] = '､'; m['。'] = '｡'; m['・'] = '･'; m['「'] = '｢'; m['」'] = '｣';
+  return m;
+})();
+const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const toHalfKana = s => [...toKata(s)].map(c => HALF_KANA[c] || c).join('');
+const toFullAscii = s => s.replace(/[!-~]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0));
+/* JIS kana input (かな入力): the kana printed on each key, [plain, Shift]. Codes are physical keys, so on a
+   JIS keyboard @ [ ] are ゛ ゜ む; US keyboards lack ¥ (ー) and ろ, so ` types ー and Shift+` types ろ. */
+const JIS_KANA = {
+  Digit1:['ぬ'], Digit2:['ふ'], Digit3:['あ','ぁ'], Digit4:['う','ぅ'], Digit5:['え','ぇ'], Digit6:['お','ぉ'], Digit7:['や','ゃ'], Digit8:['ゆ','ゅ'], Digit9:['よ','ょ'], Digit0:['わ','を'],
+  Minus:['ほ'], Equal:['へ'], IntlYen:['ー'],
+  KeyQ:['た'], KeyW:['て'], KeyE:['い','ぃ'], KeyR:['す'], KeyT:['か'], KeyY:['ん'], KeyU:['な'], KeyI:['に'], KeyO:['ら'], KeyP:['せ'], BracketLeft:['゛'], BracketRight:['゜','「'],
+  KeyA:['ち'], KeyS:['と'], KeyD:['し'], KeyF:['は'], KeyG:['き'], KeyH:['く'], KeyJ:['ま'], KeyK:['の'], KeyL:['り'], Semicolon:['れ'], Quote:['け'], Backslash:['む','」'],
+  KeyZ:['つ','っ'], KeyX:['さ'], KeyC:['そ'], KeyV:['ひ'], KeyB:['こ'], KeyN:['み'], KeyM:['も'], Comma:['ね','、'], Period:['る','。'], Slash:['め','・'], IntlRo:['ろ'],
+  Backquote:['ー','ろ']
+};
+/* When a browser reports no e.code, recover it from the character of a US layout. */
+const US_KEYS = { Digit1:'1!', Digit2:'2@', Digit3:'3#', Digit4:'4$', Digit5:'5%', Digit6:'6^', Digit7:'7&', Digit8:'8*', Digit9:'9(', Digit0:'0)', Minus:'-_', Equal:'=+',
+  BracketLeft:'[{', BracketRight:']}', Backslash:'\\|', Semicolon:';:', Quote:'\'"', Comma:',<', Period:'.>', Slash:'/?', Backquote:'`~' };
+function keyCode(e) {
+  if (e.code) return e.code;
+  const k = e.key;
+  if (/^[a-z]$/i.test(k)) return 'Key' + k.toUpperCase();
+  for (const c in US_KEYS) if (US_KEYS[c].includes(k)) return c;
+  return '';
+}
+/* Predictive input: known words whose reading starts with what has been typed so far. */
+function jaPredict(kana) {
+  if (kana.length < 2) return [];
+  const out = [];
+  for (const [k, ts] of JDICT) {
+    if (!k.startsWith(kana) || (k === kana && ts[0] === kana)) continue;   /* skip a prediction that just repeats the kana */
+    if (!out.some(p => p.t === ts[0])) out.push({ k, t:ts[0] });
+  }
+  return out.sort((a, b) => a.k.length - b.k.length).slice(0, 5);
 }
 
 /* Korean: Dubeolsik layout (by physical key) and syllable assembly */
@@ -1387,19 +1493,61 @@ const ALTGR = { KeyS:['ß','ẞ'], Digit1:['¡','¹'], Slash:['¿','¿'], Comma:
   BracketLeft:['«','«'], BracketRight:['»','»'], KeyY:['ü','Ü'], KeyP:['ö','Ö'], KeyQ:['ä','Ä'] };
 const ALTGR_BY_KEY = { s:'KeyS', '1':'Digit1', '/':'Slash', ',':'Comma', n:'KeyN', e:'KeyE', z:'KeyZ', k:'KeyK', '[':'BracketLeft', ']':'BracketRight', y:'KeyY', p:'KeyP', q:'KeyQ' };
 
-const ime = { kana:'', buf:'', cands:null, ci:0, ko:koEmpty(), hist:[], dead:'' };
-function imeReset() { ime.kana = ''; ime.buf = ''; ime.cands = null; ime.ci = 0; ime.ko = koEmpty(); ime.hist = []; ime.dead = ''; }
+/* Japanese state (MS-IME model):
+   kana/buf/pos  unconverted reading, pending romaji and the cursor inside it; raw = the romaji typed (for F9/F10)
+   segs/focus/win converted clauses, the focused clause, whether the candidate window is open
+   preds/pi      predictive candidates and the selected one (-1 = none) */
+const ime = { kana:'', buf:'', pos:0, raw:'', segs:null, focus:0, win:false, preds:[], pi:-1, ko:koEmpty(), hist:[], dead:'' };
+function imeReset() {
+  Object.assign(ime, { kana:'', buf:'', pos:0, raw:'', segs:null, focus:0, win:false, preds:[], pi:-1, ko:koEmpty(), hist:[], dead:'' });
+  stage.classList.remove('ime-busy');
+}
+const jaHas = () => !!(ime.kana || ime.buf || ime.segs);
 function imePre() {
-  if (prof.ime === 'ja') return ime.cands ? ime.cands[ime.ci] : ime.kana + ime.buf;
   if (prof.ime === 'ko') return koStr(ime.ko);
   return ime.dead;
 }
+const PAGE = 9;
 function imeRender() {
+  if (prof.ime === 'ja') { jaRender(); return; }
   const pre = imePre();
   if (!pre) { compEl.hidden = true; compEl.textContent = ''; return; }
-  let html = `<span class="pre${ime.cands ? ' conv' : ''}">${esc(pre)}</span>`;
-  if (ime.cands) html += `<ol class="cands">${ime.cands.map((c, i) => `<li${i === ime.ci ? ' class="on"' : ''}><b>${i + 1}</b>${esc(c)}</li>`).join('')}</ol>`;
-  compEl.innerHTML = html; compEl.hidden = false;
+  compEl.innerHTML = `<span class="pre">${esc(pre)}</span>`; compEl.hidden = false;
+}
+/* Inline composition at the caret, MS-IME style: dotted underline while typing, thin/thick underlined clauses
+   while converting, candidate window (with page counter) or prediction list under it. */
+function jaRender() {
+  const busy = jaHas();
+  stage.classList.toggle('ime-busy', busy);
+  if (!busy) { compEl.hidden = true; compEl.textContent = ''; return; }
+  compEl.style.fontSize = getComputedStyle(wordsEl).fontSize;
+  let html, pop = '';
+  if (ime.segs) {
+    html = `<span class="pre conv">${ime.segs.map((s, i) => `<span class="sg${i === ime.focus ? ' on' : ''}">${esc(s.cands[s.ci])}</span>`).join('')}</span>`;
+    if (ime.win) {
+      const s = ime.segs[ime.focus], p0 = Math.floor(s.ci / PAGE) * PAGE;
+      pop = `<div class="cw"><ol>${s.cands.slice(p0, p0 + PAGE).map((c, i) => `<li${p0 + i === s.ci ? ' class="on"' : ''}><b>${i + 1}</b>${esc(c)}</li>`).join('')}</ol><div class="cw-f">${s.ci + 1}/${s.cands.length}</div></div>`;
+    }
+  } else {
+    const left = ime.kana.slice(0, ime.pos) + ime.buf, right = ime.kana.slice(ime.pos);
+    html = `<span class="pre">${esc(left)}<i class="pc"></i>${esc(right)}</span>`;
+    if (ime.preds.length) pop = `<div class="cw pw"><ol>${ime.preds.map((p, i) => `<li${i === ime.pi ? ' class="on"' : ''}>${esc(p.t)}</li>`).join('')}</ol><div class="cw-f">${esc(t('imePredHint'))}</div></div>`;
+  }
+  compEl.innerHTML = html + pop; compEl.hidden = false;
+  jaFit();
+}
+/* Keep the composition inside the stage and put the popup under the focused clause. */
+function jaFit() {
+  if (compEl.hidden || prof.ime !== 'ja') return;
+  const pre = compEl.querySelector('.pre'), cw = compEl.querySelector('.cw');
+  const sw = stage.getBoundingClientRect().width;
+  compEl.style.left = Math.max(0, Math.min(caretX, sw - pre.offsetWidth - 4)) + 'px';
+  if (cw) {
+    const on = compEl.querySelector('.sg.on');
+    const x = on ? on.offsetLeft : (compEl.querySelector('.pc') || pre).offsetLeft;
+    const room = sw - compEl.offsetLeft - cw.offsetWidth - 4;
+    cw.style.left = Math.max(-compEl.offsetLeft, Math.min(x, room)) + 'px';
+  }
 }
 function imeCommit(s) {
   if (!s || test.finished) return;
@@ -1408,37 +1556,122 @@ function imeCommit(s) {
   ta.value = v; applyTyped(v);
 }
 
+/* Pending romaji is resolved at the cursor (n → ん) before the cursor moves or the text is converted. */
+function jaSettle() {
+  if (!ime.buf) return;
+  const st = { kana:ime.kana.slice(0, ime.pos), buf:ime.buf };
+  jaFlush(st);
+  ime.kana = st.kana + ime.kana.slice(ime.pos); ime.pos = st.kana.length; ime.buf = '';
+}
+function jaPut(s) { jaSettle(); ime.kana = ime.kana.slice(0, ime.pos) + s + ime.kana.slice(ime.pos); ime.pos += s.length; }
+/* Kana input: ゛/゜ combine with the kana before the cursor (か゛→が, は゜→ぱ) like MS-IME. */
+function jaInsertKana(c) {
+  ime.raw = null;
+  if (c === '゛' || c === '゜') {
+    jaSettle();
+    const prev = ime.kana[ime.pos - 1], comb = prev ? (prev + (c === '゛' ? '゙' : '゚')).normalize('NFC') : '';
+    if (comb.length === 1) { ime.kana = ime.kana.slice(0, ime.pos - 1) + comb + ime.kana.slice(ime.pos); return; }
+  }
+  jaPut(c);
+}
+function jaInsert(ch) {
+  if (ch >= 'A' && ch <= 'Z') { jaPut(ch); ime.raw = ime.raw !== null ? ime.raw + ch : null; return; }   /* Shift+letter stays a capital, as in MS-IME */
+  const atEnd = ime.pos === ime.kana.length;
+  const st = { kana:ime.kana.slice(0, ime.pos), buf:ime.buf };
+  jaFeed(st, ch, true);
+  ime.kana = st.kana + ime.kana.slice(ime.pos); ime.pos = st.kana.length; ime.buf = st.buf;
+  ime.raw = atEnd && ime.raw !== null ? ime.raw + ch : null;   /* F9/F10 need the plain romaji; editing mid-way loses it */
+}
+function jaRefreshPreds() { ime.pi = -1; ime.preds = !ime.buf && ime.pos === ime.kana.length ? jaPredict(ime.kana) : []; }
+function jaUnconvert() { ime.kana = ime.segs.map(s => s.read).join(''); ime.pos = ime.kana.length; ime.segs = null; ime.win = false; jaRefreshPreds(); }
+function jaCommitAll() {
+  const s = ime.segs ? ime.segs.map(x => x.cands[x.ci]).join('') : (jaSettle(), ime.kana);
+  imeReset(); imeCommit(s);
+}
+/* F6 hiragana · F7 katakana · F8 half-width katakana · F9 full-width letters · F10 half-width letters */
+function jaFkey(k) {
+  if (ime.segs) jaUnconvert();
+  jaSettle();
+  const r = ime.kana, raw = ime.raw || '';
+  const out = { F6:toHira(r), F7:toKata(r), F8:toHalfKana(r), F9:raw ? toFullAscii(raw) : r, F10:raw || r }[k];
+  ime.segs = [{ read:r, cands:[out], ci:0 }]; ime.focus = 0; ime.win = false; ime.preds = [];
+}
+function jaResize(d) {   /* Shift+←/→: shorten or lengthen the focused clause, re-split what follows */
+  const all = ime.segs.map(s => s.read).join('');
+  const start = ime.segs.slice(0, ime.focus).reduce((a, s) => a + s.read.length, 0);
+  const len = Math.max(1, Math.min(all.length - start, ime.segs[ime.focus].read.length + d));
+  ime.segs = ime.segs.slice(0, ime.focus).concat([jaSeg(all.slice(start, start + len))], jaSegment(all.slice(start + len)));
+  ime.win = false;
+}
 function jaKey(e) {
   const k = e.key, ch = k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey ? k : '';
-  if (ime.cands) {
-    const n = ime.cands.length;
-    if (k === 'Tab') { ime.ci = (ime.ci + (e.shiftKey ? n - 1 : 1)) % n; return true; }
-    if (k === ' ' || k === 'ArrowDown' || k === 'ArrowRight') { ime.ci = (ime.ci + 1) % n; return true; }
-    if (k === 'ArrowUp' || k === 'ArrowLeft') { ime.ci = (ime.ci + n - 1) % n; return true; }
-    if (/^[1-9]$/.test(ch) && +ch <= n) { const c = ime.cands[+ch - 1]; imeReset(); imeCommit(c); return true; }
-    if (k === 'Enter') { const c = ime.cands[ime.ci]; imeReset(); imeCommit(c); return true; }
-    if (k === 'Backspace' || k === 'Escape') { ime.cands = null; return true; }
-    if (k === 'F7') { ime.cands = null; ime.kana = toKata(ime.kana); return true; }
-    if (k === 'F6') { ime.cands = null; return true; }
+  if (/^F(6|7|8|9|10)$/.test(k)) { if (jaHas()) jaFkey(k); return true; }
+
+  /* ---- converting ---- */
+  if (ime.segs) {
+    const s = ime.segs[ime.focus], n = s.cands.length;
+    const step = d => { if (!ime.win) { ime.win = true; } s.ci = (s.ci + d + n) % n; };
+    if (k === ' ' || k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey)) {
+      if (k === ' ' && !ime.win) { ime.win = true; s.ci = n > 1 ? (s.ci + 1) % n : s.ci; return true; }   /* 2nd Space opens the window */
+      step(1); return true;
+    }
+    if (k === 'ArrowUp' || (k === 'Tab' && e.shiftKey)) { step(-1); return true; }
+    if (k === 'PageDown' && ime.win) { s.ci = Math.min(n - 1, (Math.floor(s.ci / PAGE) + 1) * PAGE); return true; }
+    if (k === 'PageUp' && ime.win) { s.ci = Math.max(0, (Math.floor(s.ci / PAGE) - 1) * PAGE); return true; }
+    if (/^[1-9]$/.test(ch) && ime.win) {
+      const idx = Math.floor(s.ci / PAGE) * PAGE + (+ch - 1);
+      if (idx < n) { s.ci = idx; ime.win = false; if (ime.focus < ime.segs.length - 1) ime.focus++; }
+      return true;
+    }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (e.shiftKey) jaResize(k === 'ArrowRight' ? 1 : -1);
+      else { ime.focus = Math.max(0, Math.min(ime.segs.length - 1, ime.focus + (k === 'ArrowRight' ? 1 : -1))); ime.win = false; }
+      return true;
+    }
+    if (k === 'Home' || k === 'End') { ime.focus = k === 'Home' ? 0 : ime.segs.length - 1; ime.win = false; return true; }
+    if (k === 'Enter') { jaCommitAll(); return true; }
+    if (k === 'Escape') { if (ime.win) ime.win = false; else jaUnconvert(); return true; }
+    if (k === 'Backspace') { jaUnconvert(); return true; }
     if (!ch) return true;
-    const c = ime.cands[ime.ci]; imeReset(); imeCommit(c);   /* typing on commits the selection */
+    jaCommitAll();            /* typing on confirms the conversion, then starts a new reading */
   }
-  const has = !!(ime.kana || ime.buf);
-  if (ch === ' ' || k === 'Tab') {   /* Tab, like in real IMEs, also opens the candidate list */
+
+  /* ---- typing the reading ---- */
+  const has = jaHas();
+  if (ch === ' ') {
     if (!has) return true;
-    jaFlush(ime); ime.cands = jaCands(ime.kana); ime.ci = 0; return true;
+    jaSettle(); ime.segs = jaSegment(ime.kana); ime.focus = 0; ime.win = false; ime.preds = []; ime.pi = -1;
+    return true;
   }
-  if (ch) { jaFeed(ime, ch, true); return true; }
+  if (ch && settings.jaKana === 'kana') {
+    const m = JIS_KANA[keyCode(e)];
+    if (m) { jaInsertKana(e.shiftKey && m[1] ? m[1] : m[0]); jaRefreshPreds(); return true; }
+  }
+  if (ch) { jaInsert(ch); jaRefreshPreds(); return true; }
+  if (!has) return false;
+  const np = ime.preds.length;
+  if (np && (k === 'Tab' || k === 'ArrowDown') && !e.shiftKey) { ime.pi = (ime.pi + 1) % np; return true; }
+  if (np && ((k === 'Tab' && e.shiftKey) || k === 'ArrowUp')) { ime.pi = ime.pi <= 0 ? -1 : ime.pi - 1; return true; }
+  if (k === 'Enter') {
+    if (ime.pi >= 0) { const p = ime.preds[ime.pi].t; imeReset(); imeCommit(p); }
+    else jaCommitAll();
+    return true;
+  }
+  if (k === 'Escape') { if (ime.pi >= 0) ime.pi = -1; else imeReset(); return true; }
   if (k === 'Backspace') {
-    if (ime.buf) { ime.buf = ime.buf.slice(0, -1); return true; }
-    if (ime.kana) { ime.kana = ime.kana.slice(0, -1); return true; }
-    return false;
+    if (ime.buf) { ime.buf = ime.buf.slice(0, -1); ime.raw = ime.raw ? ime.raw.slice(0, -1) : null; }
+    else if (ime.pos > 0) { ime.kana = ime.kana.slice(0, ime.pos - 1) + ime.kana.slice(ime.pos); ime.pos--; ime.raw = null; }
+    if (!ime.kana && !ime.buf) imeReset(); else jaRefreshPreds();
+    return true;
   }
-  if (k === 'Enter') { if (has) { jaFlush(ime); const s = ime.kana; imeReset(); imeCommit(s); } return true; }
-  if (k === 'Escape') { if (has) { imeReset(); return true; } return false; }
-  if (k === 'F7' || k === 'F8') { if (has) { jaFlush(ime); ime.kana = toKata(ime.kana); } return true; }
-  if (k === 'F6') { if (has) { jaFlush(ime); ime.kana = ime.kana.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)); } return true; }
-  return has && k.startsWith('Arrow');
+  if (k === 'Delete') { jaSettle(); ime.kana = ime.kana.slice(0, ime.pos) + ime.kana.slice(ime.pos + 1); ime.raw = null; if (!ime.kana) imeReset(); else jaRefreshPreds(); return true; }
+  if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Home' || k === 'End') {
+    jaSettle();
+    ime.pos = k === 'Home' ? 0 : k === 'End' ? ime.kana.length : Math.max(0, Math.min(ime.kana.length, ime.pos + (k === 'ArrowRight' ? 1 : -1)));
+    jaRefreshPreds();
+    return true;
+  }
+  return true;   /* swallow other keys while composing */
 }
 
 function koInput(j) {
@@ -1516,7 +1749,7 @@ const tabIsIme = () => !!prof && prof.ime === 'ja';
 function isNextKey(e) {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return false;
   if (!tabIsIme()) return true;
-  return e.shiftKey && !(ime.kana || ime.buf || ime.cands);
+  return e.shiftKey && !jaHas();
 }
 const nextKbd = () => tabIsIme() ? '<kbd>Shift</kbd>+<kbd>Tab</kbd>' : '<kbd>Tab</kbd>';
 function imeKey(e) {
@@ -1615,7 +1848,8 @@ function finish() {
     wpm:+sp.toFixed(1), raw:+raw.toFixed(1), acc:+acc.toFixed(1), cons:Math.round(cons),
     secs:+secs.toFixed(1), ok:okC, bad:badC,
     cpm:prof.roman || prof.cjk ? Math.round(scriptChars / (secs / 60)) : null,
-    input:prof.ime ? 'ime' : 'direct'
+    input:prof.ime ? 'ime' : 'direct',
+    kb:prof.ime === 'ja' ? settings.jaKana : undefined
   }, test.misses);
 
   ta.blur(); composing = false; imeReset(); compEl.hidden = true;
@@ -1638,11 +1872,11 @@ function finish() {
 }
 function cfgKey() {
   return [settings.lang, test.mode, test.mode === 'time' ? settings.time : test.mode === 'words' ? settings.words : 'q', prof.accents && settings.fold ? 'fold' : '']
-    .concat(prof.ime ? ['ime'] : []).join(':');
+    .concat(prof.ime ? ['ime'] : [], prof.ime === 'ja' && settings.jaKana === 'kana' ? ['kana'] : []).join(':');
 }
 function cfgLabel() {
   const L = prof.L; let s = L.name;
-  if (prof.ime) s += ' · ' + t(IME_SCHEME[prof.ime]);
+  if (prof.ime) s += ' · ' + t(IME_SCHEME[prof.ime]) + (prof.ime === 'ja' ? ' · ' + t(settings.jaKana === 'kana' ? 'jaKana' : 'jaRoma') : '');
   else if (L.scheme) s += ' · ' + t(L.scheme);
   s += ' · ' + (test.mode === 'time' ? `${settings.time} ${t('secUnit')}` : test.mode === 'words' ? `${settings.words} ${t('wordUnit')}` : t('mQuote'));
   return s;
@@ -1737,6 +1971,7 @@ function renderConfig() {
     const b = gi.querySelector('#opt-input-ime');
     b.disabled = true; b.title = t(settings.lang === 'zh' ? 'imeNAzh' : 'imeNA', { lang:prof.L.name });
   }
+  if (prof.ime === 'ja') group('jakb', t('jaKb'), [['roma', t('jaRoma')], ['kana', t('jaKana')]], settings.jaKana, v => { settings.jaKana = v; });
   const mode = settings.mode;
   group('mode', t('mode'), [['time', t('mTime')], ['words', t('mWords')], ['quote', t('mQuote')]], mode, v => { settings.mode = v; });
   if (mode === 'time') group('time', t('secs'), TIMES.map(n => [n, String(n)]), settings.time, v => { settings.time = v; });
@@ -1755,7 +1990,9 @@ function renderTip() {
   tip.lang = UI_HTML_LANG[uiLang];
   if (prof.ime) {
     const r = IME_TIPS[prof.ime];
-    tip.innerHTML = (r[UI_IDX[uiLang]] || r[1]) + (prof.ime === 'ja' ? ' ' + t('imeTabJa') : '') + ' ' + t('imePriv') + ' ' + t('tabHint', { tab:nextKbd() });
+    const L = row => row[UI_IDX[uiLang]] || row[1];
+    const head = prof.ime === 'ja' ? L(IME_TIPS[settings.jaKana === 'kana' ? 'jaKana' : 'jaRoma']) + ' ' : '';
+    tip.innerHTML = head + L(r) + ' ' + t('imePriv') + ' ' + t('tabHint', { tab:nextKbd() });
     $('#footNext').innerHTML = nextKbd();
     return;
   }
