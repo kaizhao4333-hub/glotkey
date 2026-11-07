@@ -1,6 +1,6 @@
 # Glotkey
 
-> **A typing trainer for seven languages that you type on a plain keyboard, with no input method.** Chinese is typed as pinyin, Japanese as romaji and Korean as romanized Hangul, with the original script shown above every word. Everything runs in your browser: no sign-up, no server, and your stats never leave your device.
+> **A typing trainer for seven languages that you type on a plain keyboard, with no input method.** Chinese is typed as pinyin, Japanese as romaji and Korean as romanized Hangul, with the original script shown above every word. Want the real thing? An optional simulated IME lets you practise Japanese conversion, the Korean Dubeolsik keyboard and European dead keys, still with no system input method. Everything runs in your browser: no sign-up, no server, and your stats never leave your device.
 
 **🌐 [English](./README.md) · [中文](./README.zh-CN.md)**
 
@@ -9,7 +9,7 @@
 [![No build step](https://img.shields.io/badge/build-none-555)](#run-it-locally)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img width="1000" alt="Glotkey typing screen" src="docs/screenshot.png" />
+<img width="1000" alt="Glotkey typing screen: Japanese words typed as romaji, with kanji shown above" src="docs/screenshot.png" />
 
 ## Why Glotkey?
 
@@ -20,15 +20,35 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
 ### Typing
 - **Seven practice languages:** English, 中文 (pinyin), 日本語 (romaji), 한국어 (Revised Romanization), Français, Español, Deutsch.
 - **No input method needed:** CJK languages are typed in romanization, with the original script shown above every word.
-- **Three modes:**
+- **Five modes:**
   - **Time:** 15, 30, 60, 90 or 120 seconds.
   - **Words:** 10, 25, 50 or 100 words.
   - **Quote:** proverbs and classic lines, with pinyin or romaji readings for the CJK languages.
+  - **Endless:** no limit; words keep coming and the clock counts up. Press `Ctrl+Enter` or click **Finish** to see your result.
+  - **Import:** practise on your own text (see below).
 - **Ignore accents:** on by default for French, Spanish and German, so `e` counts for `é`, `n` for `ñ`, and `ß` is spelled `ss`. Turn it off to practise the real letters.
 - **Results page:** speed (WPM), accuracy, raw speed, consistency, and a per-second chart with error markers. For CJK it also shows your speed in the original script (characters per minute).
 
+### Import a text
+Pick **Mode → Import**, paste an article (up to 5,000 characters) and press **Use this text**. Each practice language keeps its own text, saved only in your browser. Use **Edit text** to change it later. Words are split on spaces, and any word can carry its reading as `word|reading`, the same format the built-in sentences use.
+
+| Language and input | What you can paste |
+|---|---|
+| English, Français, Español, Deutsch | Any text. "Ignore accents" applies as usual in direct input. |
+| 한국어, direct input | Any Hangul. It is romanized automatically (Revised Romanization with liaison, nasalization, ㄹㄹ and aspiration). Write `한글\|roman` to override. |
+| 한국어, simulated IME | Any Hangul. |
+| 中文, direct input | Each word as `汉字\|pinyin`, e.g. `你好\|nihao 世界\|shijie`. |
+| 日本語, direct input | Words with kanji as `漢字\|romaji`. Kana-only words are romanized automatically. |
+| 日本語, simulated IME | Words with kanji as `漢字\|romaji` so they can be converted. Kana-only words need nothing, and spaces are separators only. |
+
+Words that still need a reading are listed when you press **Use this text**.
+
+**Let your own AI add the readings.** For Japanese, and for Chinese in direct input, the import panel has a section called **Add readings with your own AI**. It holds a ready-made prompt in your interface language. Copy it, add your article at the end, send it to the model you use (Claude, ChatGPT …), and paste the answer back. The prompt spells out exactly the format Glotkey reads: bunsetsu or words split by spaces, `original|reading`, Hepburn romaji or toneless pinyin, and punctuation kept at the end of a chunk. Glotkey itself never calls an AI.
+
 ### Simulated input method (optional)
 A second input mode, **Input → Simulated IME**, sits alongside the default direct mode. You still type on an ordinary English keyboard with no system input method turned on. Glotkey simulates the real keyboard or IME of the language inside the page, so practice feels like typing that language for real. The text you type toward is the original script, and accents must be exact.
+
+<img width="1000" alt="Japanese simulated IME: the candidate window is open on きもち, offering 気持ち, きもち and キモチ" src="docs/screenshot-ime.png" />
 
 - **日本語: modelled on the Windows Japanese IME (MS-IME).** Choose how you type under **Japanese keys**:
   - **Romaji** (default): romaji becomes kana as you type. It handles `kk` → `っk`, `nn` / `n'` → `ん`, `kya`-style combinations, `-` → `ー`, and `,` `.` → `、` `。`. Shift+letter stays a capital, as in MS-IME.
@@ -68,6 +88,12 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
 - **Customizer:**
   - Colors, font (7 families), text size, alignment, visible lines, caret shape, caret smoothing and background effects.
   - Share your theme with a short `TG1.` code that friends paste in to import.
+- **Buttons stay put:** every preset uses the same font, size and spacing for its controls, so switching styles never moves a button. Presets still bring their own text, number and heading fonts.
+- **Fits any screen:**
+  - Phones (setting rows scroll sideways instead of stacking).
+  - Landscape phones and short windows (two text lines, and the text scrolls into view when you start typing).
+  - Tablets.
+  - Large and ultrawide monitors (everything scales up and stays centred).
 - **Standard / Zen switch:** Zen hides everything except the text, the counter and the language row.
 - **Interface in seven languages:** it follows your browser language and can be switched any time.
 - **Key sounds:** each preset has its own sound, and they are off by default.
@@ -99,6 +125,7 @@ In **Simulated IME** mode:
 |---|---|
 | `Tab` | New text |
 | `Shift+Tab` | New text in the Japanese simulated IME, where `Tab` belongs to the IME (predictions and candidates). It only starts a new text while nothing is being composed. |
+| `Ctrl+Enter` | Finish an Endless session |
 | `Esc` | Retry the same text, or close the stats and customizer panels |
 
 ## Run it locally
@@ -117,7 +144,7 @@ Or just open `site/index.html` in your browser.
 
 ```
 site/            International build: one self-contained index.html (fonts load from Google Fonts)
-site-cn/         Mainland-China build: same page, with all fonts bundled locally in site-cn/fonts/
+site-cn/         Mainland-China build: all fonts bundled locally in site-cn/fonts/ (an earlier version, without the simulated IME, Endless and Import modes yet)
 docs/            README assets
 netlify.toml     Tells Netlify to publish the site/ folder
 ```
@@ -130,7 +157,7 @@ netlify.toml     Tells Netlify to publish the site/ folder
 
 ## Privacy
 
-Glotkey has no accounts, no analytics and no backend. Settings, best scores and the stats dashboard are stored in your browser's `localStorage`. Clearing site data or switching devices starts you fresh. The simulated input method only converts the keys you press in the practice box on this page. It does not record or send them anywhere.
+Glotkey has no accounts, no analytics and no backend. Settings, best scores, the stats dashboard and imported texts are stored in your browser's `localStorage`. Clearing site data or switching devices starts you fresh. The simulated input method only converts the keys you press in the practice box on this page. It does not record or send them anywhere.
 
 ## License
 

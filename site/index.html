@@ -22,6 +22,9 @@
   --font-display:"DM Mono", var(--ui-cjk), ui-monospace, monospace;
   --latin:"DM Mono"; --cjk-sc:"Noto Sans SC"; --cjk-jp:"Noto Sans JP"; --cjk-kr:"Noto Sans KR";
   --text-size:1.65rem; --radius:8px; --mark-radius:7px;
+  /* Controls (buttons, menus, labels) share one font in every preset so nothing moves when the style changes;
+     presets still set their own display, text and number fonts. Never overridden by a preset. */
+  --font-chrome:"Manrope", var(--ui-cjk), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -95,12 +98,13 @@
 [hidden] { display:none !important; }
 html, body { height:100%; }
 body {
-  margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:15px;
+  margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:.9375rem;
   transition:background-color .35s, color .35s;
 }
 :root[data-style="obsidian"] body { background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(207,174,110,.13), transparent 70%) var(--bg); }
 :root[data-style="celadon"] body { background:radial-gradient(circle at 15% 0%, rgba(255,255,255,.6), transparent 45%) var(--bg); }
 button, input, select, textarea { font:inherit; color:inherit; }
+button, select, .top, .config, .importer, .keys, .tip, .live-speed, .res-actions, .sv-tabs, .sv-actions, .drawer { font-family:var(--font-chrome); }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
 /* ambient layer */
@@ -121,18 +125,25 @@ button, input, select, textarea { font:inherit; color:inherit; }
 @keyframes drift { to { transform:translate(8vmax, 6vmax) scale(1.12); } }
 
 .app {
-  max-width:1060px; margin:0 auto; min-height:100%;
+  max-width:1060px; margin:0 auto; min-height:100%; min-height:100dvh;
   display:flex; flex-direction:column; gap:24px;
-  padding-block:28px 22px;
+  padding-block:max(28px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-bottom, 0px));
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
   box-sizing:border-box;
 }
 
 /* header */
-.top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; transition:opacity .3s; }
-:root[data-style="gallery"] .top { padding-bottom:18px; border-bottom:1px solid var(--fg); }
-.brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+/* Fixed grid: row 1 = brand (left) + tools (right), row 2 = style chips. Every preset keeps the same
+   row heights, padding and border width, so no button moves when the style changes. */
+.top {
+  display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:44px auto;
+  grid-template-areas:"brand tools" "styles styles"; align-items:center; gap:12px 14px;
+  padding-bottom:14px; border-bottom:1px solid transparent; transition:opacity .3s;
+}
+:root[data-style="gallery"] .top { border-bottom-color:var(--fg); }
+.brand { grid-area:brand; display:flex; align-items:center; gap:10px; height:44px; min-width:0; }
+.tools { grid-area:tools; display:flex; align-items:center; gap:8px; justify-self:end; }
 .mark {
   display:inline-grid; place-items:center; width:30px; height:30px; font-size:1rem; flex:none;
   background:var(--accent); color:var(--accent-ink); border-radius:var(--mark-radius); font-family:var(--font-ui); font-weight:600;
@@ -140,15 +151,17 @@ button, input, select, textarea { font:inherit; color:inherit; }
 :root[data-style="obsidian"] .mark, :root[data-style="celadon"] .mark { background:transparent; color:var(--accent); border:1px solid var(--accent); }
 :root[data-style="aurora"] .mark { background:linear-gradient(135deg, var(--b1), var(--b2)); color:#fff; }
 :root[data-style="dawn"] .mark { background:linear-gradient(135deg, #f3a58a, var(--accent)); }
-.logo { font-family:var(--font-display); font-size:1.55rem; font-weight:500; letter-spacing:-.01em; line-height:1; }
+.logo { font-family:var(--font-display); font-size:1.55rem; font-weight:500; letter-spacing:-.01em; line-height:1; white-space:nowrap; flex:none; }
 :root[data-style="gallery"] .logo { font-size:2.2rem; font-style:italic; font-weight:400; letter-spacing:-.02em; }
 :root[data-style="obsidian"] .logo { font-size:1.9rem; letter-spacing:.14em; text-transform:uppercase; font-weight:500; }
 :root[data-style="aurora"] .logo { font-weight:700; letter-spacing:-.03em; }
 :root[data-style="dawn"] .logo { font-size:1.9rem; font-style:italic; font-weight:400; }
 :root[data-style="celadon"] .logo { letter-spacing:.22em; font-weight:600; font-size:1.3rem; }
-.brand-sub { color:var(--muted); font-size:.82rem; letter-spacing:.06em; }
+.brand-sub { color:var(--muted); font-size:.82rem; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 
-.styles { display:flex; gap:4px; flex-wrap:wrap; }
+.styles { grid-area:styles; display:flex; gap:4px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; min-width:0; }
+.styles::-webkit-scrollbar { display:none; }
+.sty { flex:none; }
 .sty {
   display:flex; align-items:center; gap:7px; padding:5px 10px 5px 6px; cursor:pointer;
   background:transparent; border:1px solid transparent; border-radius:999px; color:var(--muted); font-size:.82rem;
@@ -179,7 +192,6 @@ button, input, select, textarea { font:inherit; color:inherit; }
   -webkit-backdrop-filter:blur(var(--panel-blur)); backdrop-filter:blur(var(--panel-blur));
   transition:opacity .3s;
 }
-:root[data-style="gallery"] .config { padding:4px 0; }
 .grp { display:flex; align-items:center; gap:2px; flex-wrap:wrap; }
 .grp-l { color:var(--dim); font-size:.7rem; letter-spacing:.14em; margin-right:6px; text-transform:uppercase; }
 .opt {
@@ -187,18 +199,49 @@ button, input, select, textarea { font:inherit; color:inherit; }
   color:var(--muted); font-size:.88rem; transition:color .15s, background-color .15s;
 }
 .opt:hover { color:var(--fg); }
-.opt[aria-pressed="true"] { color:var(--accent); font-weight:600; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.opt[aria-pressed="true"] { color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); }   /* no bold: it would widen the button */
+.opt:disabled:hover { color:var(--muted); }
 :root[data-style="gallery"] .opt[aria-pressed="true"], :root[data-style="obsidian"] .opt[aria-pressed="true"], :root[data-style="celadon"] .opt[aria-pressed="true"] {
   background:transparent; text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:6px;
 }
 .opt.tog::before { content:"○ "; }
 .opt.tog[aria-pressed="true"]::before { content:"● "; }
 
+/* imported text panel */
+.importer {
+  margin-top:10px; padding:14px; display:grid; gap:10px;
+  background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--panel-radius);
+  -webkit-backdrop-filter:blur(var(--panel-blur)); backdrop-filter:blur(var(--panel-blur));
+}
+.importer[hidden] { display:none; }
+.imp-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.imp-head h2 { margin:0; font:600 .95rem var(--font-ui); color:var(--fg); }
+#impText {
+  width:100%; min-height:7.5em; resize:vertical; box-sizing:border-box; padding:10px 12px;
+  font:1rem/1.55 var(--font-ui); color:var(--fg); background:var(--bg);
+  border:1px solid var(--line); border-radius:min(var(--radius), 8px);
+}
+#impText:focus { outline:2px solid var(--accent); outline-offset:0; border-color:transparent; }
+#impText::placeholder { color:var(--dim); }
+.imp-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.imp-count { color:var(--dim); font-size:.78rem; font-variant-numeric:tabular-nums; }
+.imp-ai { border-top:1px solid var(--line); padding-top:10px; display:grid; gap:8px; }
+.imp-ai summary { cursor:pointer; color:var(--accent); font-size:.86rem; width:max-content; max-width:100%; }
+.imp-ai[open] { gap:10px; }
+#aiPrompt {
+  margin:0; max-height:15em; overflow:auto; white-space:pre-wrap; word-break:break-word;
+  padding:10px 12px; font:.8rem/1.6 var(--font-chrome); color:var(--fg);
+  background:var(--bg); border:1px dashed var(--line); border-radius:min(var(--radius), 8px);
+}
+.live-end { margin-left:auto; align-self:center; font-family:var(--font-ui); color:var(--fg); }
+.live-end:hover { border-color:var(--accent); color:var(--accent); }
+:root[data-layout="zen"] .importer { margin-top:6px; }
+
 /* stage */
 .stage { position:relative; padding-block:30px 8px; cursor:text; }
 .live {
-  display:flex; align-items:baseline; gap:18px; min-height:2.2rem; margin-bottom:16px;
-  font-family:var(--font-display); font-variant-numeric:tabular-nums;
+  display:flex; align-items:flex-end; gap:18px; height:2.75rem; margin-bottom:16px;   /* fixed: presets use different number sizes */
+  font-family:var(--font-display); font-variant-numeric:tabular-nums; line-height:1;
 }
 .live-main { font-size:1.9rem; color:var(--accent); line-height:1; }
 :root[data-style="gallery"] .live-main, :root[data-style="dawn"] .live-main { font-size:2.6rem; font-style:italic; }
@@ -328,7 +371,7 @@ kbd {
 .res-head { display:flex; flex-wrap:wrap; gap:14px 48px; align-items:flex-end; }
 .big { display:flex; flex-direction:column; gap:4px; }
 .big .lbl { color:var(--muted); font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; }
-.big .num { font-family:var(--font-display); font-size:3.8rem; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; }
+.big .num { font-family:var(--font-display); font-size:3.8rem; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; height:5.1rem; display:flex; align-items:flex-end; }
 :root[data-style="gallery"] .big .num, :root[data-style="dawn"] .big .num { font-size:5rem; font-style:italic; font-weight:400; }
 :root[data-style="obsidian"] .big .num { font-size:5rem; font-weight:500; }
 :root[data-style="aurora"] .big .num { font-weight:700; letter-spacing:-.04em; background:linear-gradient(120deg, var(--accent), #a9a2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -350,7 +393,7 @@ kbd {
 .res-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:16px; margin:0; }
 .res-grid div { display:flex; flex-direction:column; gap:3px; }
 .res-grid dt { color:var(--muted); font-size:.74rem; letter-spacing:.08em; }
-.res-grid dd { margin:0; font-family:var(--font-display); font-size:1.45rem; font-variant-numeric:tabular-nums; }
+.res-grid dd { margin:0; font-family:var(--font-display); font-size:1.45rem; font-variant-numeric:tabular-nums; line-height:1.25; min-height:1.85rem; }
 .res-actions { display:flex; gap:10px; flex-wrap:wrap; }
 .btn {
   padding:9px 18px; border-radius:999px; border:1px solid var(--accent); cursor:pointer;
@@ -415,7 +458,7 @@ body.typing .top, body.typing .config, body.typing .tip:not(.warn), body.typing 
 :root[data-layout="zen"] .keys { display:none; }
 :root[data-layout="zen"] #statsBtn span { display:none; }
 :root[data-layout="zen"] .app { max-width:920px; }
-:root[data-layout="zen"] .top { border-bottom:0; padding-bottom:0; }
+:root[data-layout="zen"] .top { border-bottom:0; padding-bottom:0; grid-template-rows:44px; grid-template-areas:"brand tools"; }
 :root[data-layout="zen"] .config {
   background:transparent; border-color:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;
   justify-content:center; opacity:.4; transition:opacity .25s;
@@ -428,14 +471,14 @@ body.typing .top, body.typing .config, body.typing .tip:not(.warn), body.typing 
 /* stats dashboard */
 .statsv { display:flex; flex-direction:column; gap:22px; }
 .sv-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
-.sv-head h2 { margin:0 0 4px; font-family:var(--font-display); font-size:1.9rem; font-weight:500; line-height:1.15; text-wrap:balance; }
+.sv-head h2 { margin:0 0 4px; font-family:var(--font-display); font-size:1.9rem; font-weight:500; line-height:1.15; text-wrap:balance; min-height:2.7rem; }
 :root[data-style="gallery"] .sv-head h2, :root[data-style="dawn"] .sv-head h2 { font-style:italic; font-weight:400; font-size:2.3rem; }
 .sv-tabs { display:flex; gap:4px; flex-wrap:wrap; padding-bottom:10px; border-bottom:1px solid var(--line); }
 .sv-tabs button {
   border:0; background:transparent; padding:6px 11px; border-radius:999px; cursor:pointer; color:var(--muted); font-size:.86rem;
 }
 .sv-tabs button:hover { color:var(--fg); }
-.sv-tabs button[aria-selected="true"] { color:var(--accent); font-weight:600; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.sv-tabs button[aria-selected="true"] { color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); }
 .sv-tabs small { color:var(--dim); font-weight:400; margin-left:4px; font-variant-numeric:tabular-nums; }
 .sv-body { display:flex; flex-direction:column; gap:26px; }
 .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
@@ -476,19 +519,66 @@ body.typing .top, body.typing .config, body.typing .tip:not(.warn), body.typing 
 #svDump { width:100%; min-height:70px; font-family:"DM Mono", monospace; font-size:.75rem; background:var(--surface); border:1px solid var(--line); border-radius:8px; }
 @media (max-width:760px) { .sv-grid { grid-template-columns:minmax(0, 1fr); } }
 
+/* ---------- responsive: any screen size and aspect ratio ----------
+   Large monitors scale everything up through the root size; tablets and phones drop labels before anything
+   wraps; short (landscape) screens tighten vertical space. Positions stay fixed across presets at every size. */
+@media (min-width:1600px) { html { font-size:17px; } .app { max-width:1200px; } }
+@media (min-width:2200px) { html { font-size:19px; } .app { max-width:1360px; } }
+@media (min-width:3000px) { html { font-size:22px; } .app { max-width:1600px; } }
 @media (max-width:1020px) {
   .brand-sub { display:none; }
   .layout-sw span { display:none; }
 }
+@media (max-width:820px) {
+  .icon-btn span { display:none; }
+  .icon-btn { padding:7px 9px; }
+  .tools { gap:6px; }
+}
 @media (max-width:640px) {
   :root { --text-size:1.3rem; }
-  .icon-btn span { display:none; }
-  .app { gap:16px; padding-block:18px; }
+  .app { gap:16px; padding-block:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px)); }
   .config { gap:6px 12px; padding:8px 10px; }
-  .big .num { font-size:2.8rem !important; }
-  .brand-sub { display:none; }
+  /* each setting row scrolls sideways instead of wrapping into a tall block */
+  .grp { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:100%; }
+  .grp.scrolls { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .grp::-webkit-scrollbar { display:none; }
+  .opt { flex:none; }
+  .grp-l { flex:none; }
+  .big .num { font-size:2.8rem !important; height:3.2rem; }
+  .res-head { gap:10px 28px; }
   .sty span.nm { display:none; }
+  .sty { padding:5px; }
   .drawer { width:100%; border-left:0; }
+  .stage { padding-block:18px 6px; }
+  .live { margin-bottom:12px; }
+  .ui-lang select { max-width:7.5rem; }
+  .imp-head { flex-direction:column; }
+}
+@media (max-width:420px) {
+  .top { grid-template-columns:minmax(0, 1fr); grid-template-rows:40px auto auto; grid-template-areas:"brand" "tools" "styles"; gap:10px; }
+  .brand { height:40px; }
+  .tools { justify-self:start; flex-wrap:wrap; }
+  :root[data-layout="zen"] .top { grid-template-rows:40px auto; grid-template-areas:"brand" "tools"; }
+  .logo { font-size:1.35rem !important; }
+  .res-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+/* landscape phones and other short screens: keep the text and the counter in view */
+@media (max-height:560px) and (orientation:landscape) {
+  .app { gap:10px; padding-block:max(10px, env(safe-area-inset-top, 0px)) 10px; }
+  .top { grid-template-rows:36px auto; gap:8px 12px; padding-bottom:8px; }
+  .brand { height:36px; }
+  .stage { padding-block:10px 4px; }
+  .live { height:2.2rem; margin-bottom:8px; }
+  .tip { font-size:.78rem; line-height:1.45; }
+  .config { padding:6px 10px; }
+  :root[data-layout="zen"] .stage { padding-block:4vh 4px; }
+}
+/* very tall and narrow (portrait phones / split screens): give the text more room */
+@media (max-aspect-ratio:9/16) { :root[data-layout="zen"] .stage { padding-block:14vh 8px; } }
+/* touch screens: bigger hit targets */
+@media (pointer:coarse) {
+  .opt { padding:7px 11px; }
+  .sty, .icon-btn, .layout-sw button, .mini { min-height:36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition:none !important; animation:none !important; }
@@ -506,6 +596,7 @@ body.typing .top, body.typing .config, body.typing .tip:not(.warn), body.typing 
       <span class="brand-sub" data-i18n="brandSub"></span>
     </div>
     <div class="styles" id="styles" role="group" data-i18n-aria="stylesLabel"></div>
+    <div class="tools">
     <div class="layout-sw" id="layoutSw" role="group" data-i18n-aria="layout">
       <button type="button" id="layout-std" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="3" rx="1"/><rect x="1.5" y="7" width="13" height="7" rx="1"/></svg><span data-i18n="layoutStd"></span></button>
       <button type="button" id="layout-zen" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg><span data-i18n="layoutZen"></span></button>
@@ -526,14 +617,32 @@ body.typing .top, body.typing .config, body.typing .tip:not(.warn), body.typing 
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
       <select id="uiLang" data-i18n-aria="uiLang"></select>
     </label>
+    </div>
   </header>
 
   <nav class="config" id="config" data-i18n-aria="setupAria"></nav>
+
+  <section class="importer" id="importer" hidden data-i18n-aria="impTitle">
+    <div class="imp-head"><h2 data-i18n="impTitle"></h2><p class="note" id="impNote"></p></div>
+    <textarea id="impText" rows="5" spellcheck="false" autocomplete="off" data-i18n-aria="impTitle"></textarea>
+    <div class="imp-row">
+      <button class="btn" id="impUse" type="button" data-i18n="impUse"></button>
+      <span class="imp-count" id="impCount"></span>
+      <span class="note" id="impMsg"></span>
+    </div>
+    <details class="imp-ai" id="impAi" hidden>
+      <summary data-i18n="aiTitle"></summary>
+      <p class="note" data-i18n="aiNote"></p>
+      <pre id="aiPrompt" tabindex="0"></pre>
+      <div class="imp-row"><button class="mini" id="aiCopy" type="button" data-i18n="aiCopy"></button><span class="note" id="aiMsg"></span></div>
+    </details>
+  </section>
 
   <main class="stage" id="stage">
     <div class="live" aria-live="off">
       <span class="live-main" id="liveMain">30</span>
       <span class="live-speed" id="liveSpeed"></span>
+      <button class="mini live-end" id="finishBtn" type="button" hidden data-i18n="finish"></button>
     </div>
     <div class="words" id="words">
       <div class="inner" id="inner"></div>
@@ -918,6 +1027,27 @@ const I18N = {
   sImeDead:   ['US 国际键盘死键', 'US-International dead keys', 'US インターナショナル配列のデッドキー', 'US 국제 자판 데드 키', 'Touches mortes US International', 'Teclas muertas EE. UU. internacional', 'US-International-Tottasten'],
   imeNA:      ['{lang} 没有需要模拟的输入法，这里沿用直接输入。', '{lang} has no input method to simulate, so it uses direct input.', '{lang}にはシミュレーションする IME がないため、直接入力になります。', '{lang}에는 시뮬레이션할 입력기가 없어 직접 입력으로 연습합니다.', '{lang} n’a pas d’IME à simuler : la saisie directe est utilisée.', '{lang} no tiene un IME que simular, así que se usa la entrada directa.', 'Für {lang} gibt es keine Eingabemethode zu simulieren, daher wird direkt getippt.'],
   imeNAzh:    ['中文暂不提供模拟输入法，这里沿用直接输入拼音。', 'A simulated Chinese IME isn’t available, so Chinese uses direct pinyin input.', '中国語の IME シミュレーションは未対応のため、ピンインの直接入力になります。', '중국어 입력기 시뮬레이션은 제공하지 않아 병음 직접 입력으로 연습합니다.', 'Pas d’IME chinois simulé : le chinois se tape directement en pinyin.', 'No hay IME chino simulado: el chino se escribe directamente en pinyin.', 'Für Chinesisch gibt es keine simulierte IME, es wird direkt in Pinyin getippt.'],
+  /* endless mode & imported texts */
+  mInf:       ['无限', 'Endless', 'エンドレス', '무한', 'Infini', 'Infinito', 'Endlos'],
+  mImport:    ['导入', 'Import', 'インポート', '가져오기', 'Importer', 'Importar', 'Import'],
+  finish:     ['结束', 'Finish', '終了', '끝내기', 'Terminer', 'Terminar', 'Beenden'],
+  infHint:    ['无限模式：想打多久就打多久，按 {key} 或点「结束」查看成绩。', 'Endless mode: type as long as you like, then press {key} or click Finish for your result.', 'エンドレス：好きなだけ打って、{key} か「終了」で結果を表示します。', '무한 모드: 원하는 만큼 치고 {key} 또는 ‘끝내기’를 누르면 결과가 나옵니다.', 'Mode infini : tapez aussi longtemps que vous voulez, puis {key} ou « Terminer » pour le résultat.', 'Modo infinito: escribe todo lo que quieras y pulsa {key} o «Terminar» para ver el resultado.', 'Endlos-Modus: Tippe so lange du willst, dann {key} oder „Beenden“ für dein Ergebnis.'],
+  impTitle:   ['导入文章', 'Import a text', '文章をインポート', '글 가져오기', 'Importer un texte', 'Importar un texto', 'Text importieren'],
+  impUse:     ['使用这段文字', 'Use this text', 'この文章で練習', '이 글로 연습', 'Utiliser ce texte', 'Usar este texto', 'Diesen Text verwenden'],
+  impEdit:    ['编辑文章', 'Edit text', '文章を編集', '글 편집', 'Modifier le texte', 'Editar texto', 'Text bearbeiten'],
+  impEmpty:   ['先粘贴一段文字。', 'Paste some text first.', '先に文章を貼り付けてください。', '먼저 글을 붙여 넣으세요.', 'Collez d’abord un texte.', 'Pega primero un texto.', 'Füge zuerst einen Text ein.'],
+  impNeed:    ['这些词缺少读音，请写成「原文|读音」：{list}', 'These words need a reading (write them as word|reading): {list}', '次の語には読みが必要です（「語|読み」の形で）：{list}', '다음 단어에 읽기가 필요합니다(「단어|읽기」 형식): {list}', 'Ces mots ont besoin d’une lecture (écrivez mot|lecture) : {list}', 'Estas palabras necesitan lectura (escribe palabra|lectura): {list}', 'Diese Wörter brauchen eine Lesung (als Wort|Lesung schreiben): {list}'],
+  impPh:      ['把文章粘贴到这里，例如：', 'Paste your text here, for example:', 'ここに文章を貼り付けます。例：', '여기에 글을 붙여 넣으세요. 예:', 'Collez votre texte ici, par exemple :', 'Pega tu texto aquí, por ejemplo:', 'Füge deinen Text hier ein, zum Beispiel:'],
+  impLocal:   ['只保存在这个浏览器里，最多 {n} 个字符。', 'Saved only in this browser, up to {n} characters.', 'このブラウザにだけ保存されます（最大 {n} 文字）。', '이 브라우저에만 저장됩니다(최대 {n}자).', 'Enregistré uniquement dans ce navigateur, {n} caractères max.', 'Se guarda solo en este navegador, hasta {n} caracteres.', 'Nur in diesem Browser gespeichert, bis zu {n} Zeichen.'],
+  impNoteAny: ['粘贴任意文章，按空格分词。', 'Paste any text; words are split on spaces.', '好きな文章を貼り付けてください。スペースで単語に分けます。', '아무 글이나 붙여 넣으세요. 띄어쓰기로 단어를 나눕니다.', 'Collez n’importe quel texte ; les mots sont séparés par les espaces.', 'Pega cualquier texto; las palabras se separan por espacios.', 'Füge beliebigen Text ein; Wörter werden an Leerzeichen getrennt.'],
+  impNoteZh:  ['中文直接输入需要读音：每个词写成「汉字|pinyin」，词之间用空格，例如 你好|nihao 世界|shijie。', 'Chinese in direct mode needs readings: write each word as 汉字|pinyin, separated by spaces, e.g. 你好|nihao 世界|shijie.', '中国語の直接入力には読みが必要です。各語を「漢字|pinyin」の形でスペース区切りにします（例：你好|nihao 世界|shijie）。', '중국어 직접 입력에는 읽기가 필요합니다. 각 단어를 「한자|pinyin」 형식으로 띄어 써 주세요(예: 你好|nihao 世界|shijie).', 'Le chinois en saisie directe a besoin des lectures : écrivez chaque mot 汉字|pinyin, séparés par des espaces (ex. 你好|nihao 世界|shijie).', 'El chino en entrada directa necesita la lectura: escribe cada palabra como 汉字|pinyin, separadas por espacios (p. ej. 你好|nihao 世界|shijie).', 'Chinesisch im Direktmodus braucht Lesungen: Schreibe jedes Wort als 汉字|pinyin, getrennt durch Leerzeichen (z. B. 你好|nihao 世界|shijie).'],
+  impNoteJa:  ['日文直接输入：含汉字的词写成「漢字|romaji」，纯假名的词会自动转成罗马字，词之间用空格，例如 今日|kyou は|wa 晴れ|hare。', 'Japanese in direct mode: write words with kanji as 漢字|romaji; kana-only words are romanized automatically. Separate words with spaces, e.g. 今日|kyou は|wa 晴れ|hare.', '日本語の直接入力：漢字を含む語は「漢字|romaji」、かなだけの語は自動でローマ字にします。語はスペースで区切ります（例：今日|kyou は|wa 晴れ|hare）。', '일본어 직접 입력: 한자가 있는 단어는 「漢字|romaji」로, 가나만 있는 단어는 자동으로 로마자가 됩니다. 단어는 띄어 씁니다(예: 今日|kyou は|wa 晴れ|hare).', 'Japonais en saisie directe : écrivez les mots avec kanji 漢字|romaji ; les mots en kana seul sont romanisés automatiquement. Séparez par des espaces (ex. 今日|kyou は|wa 晴れ|hare).', 'Japonés en entrada directa: escribe las palabras con kanji como 漢字|romaji; las que solo tienen kana se romanizan solas. Sepáralas con espacios (p. ej. 今日|kyou は|wa 晴れ|hare).', 'Japanisch im Direktmodus: Wörter mit Kanji als 漢字|romaji schreiben; reine Kana-Wörter werden automatisch romanisiert. Durch Leerzeichen trennen (z. B. 今日|kyou は|wa 晴れ|hare).'],
+  impNoteJaIme:['日文模拟输入法：含汉字的词写成「漢字|romaji」，转换时才有候选；纯假名的词不用标。空格只用来分词，不需要打。', 'Japanese IME: write words with kanji as 漢字|romaji so they can be converted; kana-only words need nothing. Spaces only separate words and are not typed.', '日本語 IME：漢字を含む語は変換できるよう「漢字|romaji」と書きます。かなだけの語はそのままで OK。スペースは区切り用で、入力しません。', '일본어 입력기: 한자가 있는 단어는 변환되도록 「漢字|romaji」로 쓰세요. 가나만 있는 단어는 그대로 둡니다. 띄어쓰기는 단어 구분용이며 입력하지 않습니다.', 'IME japonais : écrivez les mots avec kanji 漢字|romaji pour pouvoir les convertir ; les mots en kana seul n’ont besoin de rien. Les espaces ne servent qu’à séparer et ne se tapent pas.', 'IME japonés: escribe las palabras con kanji como 漢字|romaji para poder convertirlas; las de solo kana no necesitan nada. Los espacios solo separan y no se escriben.', 'Japanische IME: Wörter mit Kanji als 漢字|romaji schreiben, damit sie umgewandelt werden können; reine Kana-Wörter brauchen nichts. Leerzeichen trennen nur und werden nicht getippt.'],
+  impNoteKo:  ['韩文会自动转成国语罗马字（含连音、鼻音化等规则），也可以写成「한글|roman」自己指定。', 'Korean is romanized automatically (Revised Romanization, with liaison and nasalization). You can also write 한글|roman to set it yourself.', '韓国語は自動でローマ字（国語のローマ字表記法、連音化・鼻音化つき）になります。「한글|roman」で指定もできます。', '한국어는 자동으로 로마자(국어의 로마자 표기법, 연음·비음화 반영)로 바뀝니다. 「한글|roman」으로 직접 지정할 수도 있습니다.', 'Le coréen est romanisé automatiquement (romanisation révisée, avec liaison et nasalisation). Vous pouvez aussi écrire 한글|roman.', 'El coreano se romaniza solo (romanización revisada, con enlace y nasalización). También puedes escribir 한글|roman.', 'Koreanisch wird automatisch romanisiert (revidierte Romanisierung mit Bindung und Nasalierung). Du kannst auch 한글|roman schreiben.'],
+  aiTitle:    ['用自己的 AI 生成读音', 'Add readings with your own AI', '自分の AI で読みを付ける', '내 AI로 읽기 붙이기', 'Ajouter les lectures avec votre IA', 'Añadir lecturas con tu propia IA', 'Lesungen mit deiner eigenen KI erzeugen'],
+  aiNote:     ['复制下面的提示词，把文章贴在最后，发给你常用的大模型（如 Claude、ChatGPT），再把它的输出粘贴到上面的输入框。网站本身不会调用任何 AI。', 'Copy the prompt below, put your text at the end, send it to the AI model you use (Claude, ChatGPT …), then paste its answer into the box above. Glotkey itself never calls any AI.', '下のプロンプトをコピーし、末尾に文章を入れて、普段使っている AI（Claude、ChatGPT など）に送り、返ってきた結果を上の欄に貼り付けてください。Glotkey 自体は AI を呼び出しません。', '아래 프롬프트를 복사해 끝에 글을 넣고 평소 쓰는 AI(Claude, ChatGPT 등)에 보낸 뒤, 결과를 위 입력란에 붙여 넣으세요. Glotkey 자체는 AI를 호출하지 않습니다.', 'Copiez le prompt ci-dessous, ajoutez votre texte à la fin, envoyez-le à votre IA (Claude, ChatGPT…), puis collez sa réponse dans le champ ci-dessus. Glotkey n’appelle jamais d’IA lui-même.', 'Copia el prompt de abajo, pon tu texto al final, envíalo a tu IA (Claude, ChatGPT…) y pega su respuesta en el cuadro de arriba. Glotkey nunca llama a ninguna IA por sí mismo.', 'Kopiere den Prompt unten, setze deinen Text ans Ende, schicke ihn an deine KI (Claude, ChatGPT …) und füge die Antwort oben ein. Glotkey selbst ruft keine KI auf.'],
+  aiCopy:     ['复制提示词', 'Copy prompt', 'プロンプトをコピー', '프롬프트 복사', 'Copier le prompt', 'Copiar prompt', 'Prompt kopieren'],
+  aiCopied:   ['提示词已复制，把文章贴在最后发给 AI 即可。', 'Prompt copied. Add your text at the end and send it to your AI.', 'プロンプトをコピーしました。末尾に文章を入れて AI に送ってください。', '프롬프트를 복사했습니다. 끝에 글을 넣어 AI에 보내세요.', 'Prompt copié. Ajoutez votre texte à la fin et envoyez-le à votre IA.', 'Prompt copiado. Añade tu texto al final y envíalo a tu IA.', 'Prompt kopiert. Text ans Ende setzen und an deine KI schicken.'],
   imePredHint:['Tab 选择', 'Tab to select', 'Tab キーで選択', 'Tab으로 선택', 'Tab pour choisir', 'Tab para elegir', 'Tab zum Auswählen'],
   jaKb:       ['日文按键', 'Japanese keys', '入力方法', '일본어 키', 'Touches japonaises', 'Teclas japonesas', 'Japanische Tasten'],
   jaRoma:     ['罗马字输入', 'Romaji', 'ローマ字入力', '로마자 입력', 'Romaji', 'Romaji', 'Romaji'],
@@ -1035,6 +1165,9 @@ if (!(settings.ui in UI_IDX)) settings.ui = detectUi();
 uiLang = settings.ui;
 if (!LANGS[settings.lang]) settings.lang = 'en';
 if (!TIMES.includes(settings.time)) settings.time = 30;
+const MODES = ['time', 'words', 'quote', 'inf', 'import'];
+if (!MODES.includes(settings.mode)) settings.mode = 'time';
+const endless = m => m === 'time' || m === 'inf';   /* modes whose text keeps growing */
 if (settings.style !== 'custom' && !PRESETS.some(p => p.id === settings.style)) settings.style = 'minimal';
 if (settings.style === 'custom' && !settings.custom) settings.style = 'minimal';
 if (settings.input !== 'ime') settings.input = 'direct';
@@ -1122,6 +1255,296 @@ function makeQuote() {
   return text.split(' ').map(w => ({ text:w, hint:'' }));
 }
 
+/* ---------------- imported texts ----------------
+   Pasted per practice language and kept only in this browser. Words are split on spaces; a word may carry its
+   reading as "原文|读音" (the format the built-in sentences use). Chinese / Japanese in direct mode need that reading
+   (kana-only Japanese words are romanized automatically); Korean in direct mode is romanized automatically. */
+const IMP_KEY = 'glotkey-import', IMP_MAX = 5000;
+const IMP_EX = { en:'The quick brown fox jumps over the lazy dog.', zh:'你好|nihao 世界|shijie', ja:'今日|kyou は|wa いい 天気|tenki です。',
+  ko:'오늘도 좋은 하루 보내세요.', fr:'Petit à petit, l’oiseau fait son nid.', es:'¿Dónde está la biblioteca?', de:'Übung macht den Meister.' };
+/* A prompt users can give their own AI model to add readings (Glotkey itself never calls an AI).
+   The rules match parseImport: bunsetsu / words split by spaces, "original|reading", punctuation at the end. */
+const AI_PROMPT = {
+  ja: [
+`请把文末的日文改写成打字练习网站 Glotkey 的导入格式。只输出改写后的文本，不要解释，也不要用代码块。
+规则：
+1. 按文节切分：助词和助动词跟在前面的词后面（例如 今日は、学校へ、行きました），文节之间用一个半角空格分隔。
+2. 含汉字的文节写成「原文|罗马字」；只有假名或标点的文节直接写原文。
+3. 罗马字用平文式、全部小写，按假名逐字拼写：长音照假名写（とう → tou，こうこう → koukou），片假名的 ー 写成 -，促音双写下一个辅音（がっこう → gakkou），ん 在元音或 y 前写成 n'，助词 は / へ / を 写成 wa / e / o。
+4. 、和。留在文节末尾，罗马字里对应写成 , 和 .。
+5. 不要改动原文用字，不要增删内容，总长度不超过 5000 个字符。
+示例：今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+文章：
+（把文章粘贴在这里）`,
+`Rewrite the Japanese text at the end into the import format of the typing site Glotkey. Output only the rewritten text, with no explanation and no code block.
+Rules:
+1. Split into bunsetsu: particles and auxiliaries stay attached to the word before them (今日は, 学校へ, 行きました). Separate chunks with one ASCII space.
+2. Write every chunk that contains kanji as original|romaji. Chunks with only kana or punctuation are written as they are.
+3. Romaji: Hepburn, lowercase, spelled kana by kana. Long vowels follow the kana (とう → tou, こうこう → koukou), katakana ー is -, small っ doubles the next consonant (がっこう → gakkou), ん before a vowel or y is n', and the particles は / へ / を are wa / e / o.
+4. Keep 、 and 。 at the end of their chunk and write them as , and . in the romaji.
+5. Do not change the original wording, add or drop anything; keep the result under 5,000 characters.
+Example: 今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+Text:
+(paste your text here)`,
+`末尾の日本語の文章を、タイピング練習サイト Glotkey のインポート形式に書き換えてください。書き換えた文章だけを出力し、説明やコードブロックは付けないでください。
+ルール：
+1. 文節ごとに区切ります。助詞・助動詞は前の語に付けます（今日は、学校へ、行きました）。文節の間は半角スペース 1 つ。
+2. 漢字を含む文節は「原文|ローマ字」と書きます。かなや句読点だけの文節はそのまま書きます。
+3. ローマ字はヘボン式・小文字で、かな通りにつづります。長音はかなの通り（とう → tou、こうこう → koukou）、カタカナの ー は -、促音は次の子音を重ね（がっこう → gakkou）、母音や y の前の ん は n'、助詞の は／へ／を は wa／e／o。
+4. 、と。は文節の末尾に残し、ローマ字では , と . にします。
+5. 原文の表記を変えたり、内容を足したり削ったりしないでください。全体で 5000 文字以内にします。
+例：今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+文章：
+（ここに文章を貼り付け）`,
+`맨 끝의 일본어 글을 타자 연습 사이트 Glotkey의 가져오기 형식으로 바꿔 주세요. 바꾼 글만 출력하고 설명이나 코드 블록은 붙이지 마세요.
+규칙:
+1. 문절 단위로 나눕니다. 조사와 조동사는 앞 단어에 붙입니다(今日は, 学校へ, 行きました). 문절 사이는 반각 공백 하나.
+2. 한자가 들어간 문절은 「원문|로마자」로 씁니다. 가나나 문장부호만 있는 문절은 그대로 씁니다.
+3. 로마자는 헵번식 소문자로 가나 그대로 씁니다. 장음은 가나대로(とう → tou, こうこう → koukou), 가타카나 ー는 -, っ는 다음 자음을 겹쳐(がっこう → gakkou), 모음이나 y 앞의 ん은 n', 조사 は／へ／を는 wa／e／o.
+4. 、와 。는 문절 끝에 두고 로마자에서는 , 와 . 로 씁니다.
+5. 원문의 표기를 바꾸거나 내용을 더하거나 빼지 마세요. 전체 5000자 이내로 합니다.
+예: 今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+글:
+(여기에 글을 붙여 넣으세요)`,
+`Réécris le texte japonais ci-dessous au format d’import du site de dactylographie Glotkey. Réponds uniquement avec le texte réécrit, sans explication ni bloc de code.
+Règles :
+1. Découpe en bunsetsu : les particules et auxiliaires restent attachés au mot précédent (今日は, 学校へ, 行きました). Sépare les segments par une seule espace.
+2. Écris chaque segment contenant des kanji sous la forme original|romaji. Les segments en kana ou ponctuation seuls restent tels quels.
+3. Romaji : Hepburn, en minuscules, épelé kana par kana. Voyelles longues comme en kana (とう → tou, こうこう → koukou), ー du katakana en -, っ double la consonne suivante (がっこう → gakkou), ん devant une voyelle ou y en n', particules は / へ / を en wa / e / o.
+4. Garde 、 et 。 à la fin de leur segment et écris-les , et . dans le romaji.
+5. Ne modifie pas la graphie, n’ajoute ni ne retire rien ; reste sous 5 000 caractères.
+Exemple : 今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+Texte :
+(colle ton texte ici)`,
+`Reescribe el texto japonés del final en el formato de importación del sitio de mecanografía Glotkey. Responde solo con el texto reescrito, sin explicaciones ni bloques de código.
+Reglas:
+1. Divide en bunsetsu: las partículas y auxiliares van pegadas a la palabra anterior (今日は, 学校へ, 行きました). Separa los segmentos con un solo espacio.
+2. Escribe cada segmento con kanji como original|romaji. Los segmentos solo con kana o puntuación se dejan igual.
+3. Romaji: Hepburn, en minúsculas, letra a letra según el kana. Vocales largas como en kana (とう → tou, こうこう → koukou), ー de katakana como -, っ duplica la consonante siguiente (がっこう → gakkou), ん ante vocal o y como n', y las partículas は / へ / を como wa / e / o.
+4. Deja 、 y 。 al final de su segmento y escríbelos , y . en el romaji.
+5. No cambies la escritura original ni añadas o quites nada; menos de 5000 caracteres en total.
+Ejemplo: 今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+Texto:
+(pega tu texto aquí)`,
+`Schreibe den japanischen Text am Ende in das Importformat der Tipp-Website Glotkey um. Gib nur den umgeschriebenen Text aus, ohne Erklärung und ohne Codeblock.
+Regeln:
+1. In Bunsetsu teilen: Partikeln und Hilfsverben bleiben am vorigen Wort (今日は, 学校へ, 行きました). Segmente mit genau einem Leerzeichen trennen.
+2. Jedes Segment mit Kanji als Original|Romaji schreiben. Segmente nur aus Kana oder Satzzeichen bleiben unverändert.
+3. Romaji: Hepburn, kleingeschrieben, Kana für Kana. Lange Vokale wie in Kana (とう → tou, こうこう → koukou), Katakana-ー als -, っ verdoppelt den folgenden Konsonanten (がっこう → gakkou), ん vor Vokal oder y als n', Partikeln は / へ / を als wa / e / o.
+4. 、 und 。 bleiben am Ende ihres Segments und werden im Romaji zu , und .
+5. Schreibweise nicht ändern, nichts hinzufügen oder weglassen; insgesamt unter 5000 Zeichen.
+Beispiel: 今日も|kyoumo 一日、|ichinichi, 楽しく|tanoshiku 過ごしましょう。|sugoshimashou.
+Text:
+(füge deinen Text hier ein)`],
+  zh: [
+`请把文末的中文改写成打字练习网站 Glotkey 的导入格式。只输出改写后的文本，不要解释，也不要用代码块。
+规则：
+1. 按词切分，词之间用一个半角空格分隔；常见搭配可以合成一个词（例如 明月光）。
+2. 每个词写成「汉字|拼音」：拼音全部小写、不带声调、连写，ü 写成 v（女 → nv），多音字按上下文的读音。
+3. 标点留在前一个词末尾，拼音里写对应的半角标点（，→ ,  。→ .  ？→ ?  ！→ !）。
+4. 数字和英文单词原样保留，不加拼音。
+5. 不要改动原文，不要增删内容，总长度不超过 5000 个字符。
+示例：床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+文章：
+（把文章粘贴在这里）`,
+`Rewrite the Chinese text at the end into the import format of the typing site Glotkey. Output only the rewritten text, with no explanation and no code block.
+Rules:
+1. Split into words separated by one ASCII space; common phrases may stay together (e.g. 明月光).
+2. Write each word as hanzi|pinyin: lowercase, no tone marks, syllables joined, ü written as v (女 → nv), and the reading that fits the context for characters with several readings.
+3. Keep punctuation at the end of the word before it and write the matching ASCII mark in the pinyin (，→ ,  。→ .  ？→ ?  ！→ !).
+4. Leave numbers and English words as they are, without pinyin.
+5. Do not change the original, add or drop anything; keep the result under 5,000 characters.
+Example: 床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+Text:
+(paste your text here)`,
+`末尾の中国語の文章を、タイピング練習サイト Glotkey のインポート形式に書き換えてください。書き換えた文章だけを出力し、説明やコードブロックは付けないでください。
+ルール：
+1. 単語ごとに区切り、間は半角スペース 1 つ。よく使うまとまりは 1 語にしてもかまいません（例：明月光）。
+2. 各語を「漢字|ピンイン」と書きます。ピンインは小文字・声調なし・続け書き、ü は v（女 → nv）、多音字は文脈に合う読み。
+3. 句読点は直前の語の末尾に残し、ピンイン側は対応する半角記号にします（，→ ,  。→ .  ？→ ?  ！→ !）。
+4. 数字と英単語はそのまま残し、ピンインは付けません。
+5. 原文を変えたり、内容を足したり削ったりしないでください。全体で 5000 文字以内にします。
+例：床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+文章：
+（ここに文章を貼り付け）`,
+`맨 끝의 중국어 글을 타자 연습 사이트 Glotkey의 가져오기 형식으로 바꿔 주세요. 바꾼 글만 출력하고 설명이나 코드 블록은 붙이지 마세요.
+규칙:
+1. 단어별로 나누고 사이는 반각 공백 하나. 자주 쓰는 묶음은 한 단어로 둬도 됩니다(예: 明月光).
+2. 각 단어를 「한자|병음」으로 씁니다. 병음은 소문자, 성조 없이 붙여 쓰고 ü는 v(女 → nv), 다음자는 문맥에 맞는 발음.
+3. 문장부호는 앞 단어 끝에 두고 병음 쪽은 대응하는 반각 기호로 씁니다(，→ ,  。→ .  ？→ ?  ！→ !).
+4. 숫자와 영어 단어는 그대로 두고 병음을 붙이지 않습니다.
+5. 원문을 바꾸거나 내용을 더하거나 빼지 마세요. 전체 5000자 이내로 합니다.
+예: 床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+글:
+(여기에 글을 붙여 넣으세요)`,
+`Réécris le texte chinois ci-dessous au format d’import du site de dactylographie Glotkey. Réponds uniquement avec le texte réécrit, sans explication ni bloc de code.
+Règles :
+1. Découpe en mots séparés par une seule espace ; les expressions courantes peuvent rester groupées (ex. 明月光).
+2. Écris chaque mot sous la forme hanzi|pinyin : minuscules, sans tons, syllabes attachées, ü écrit v (女 → nv), et la lecture adaptée au contexte pour les caractères à plusieurs lectures.
+3. Garde la ponctuation à la fin du mot qui précède et écris le signe ASCII correspondant dans le pinyin (，→ ,  。→ .  ？→ ?  ！→ !).
+4. Laisse les nombres et les mots anglais tels quels, sans pinyin.
+5. Ne modifie pas l’original, n’ajoute ni ne retire rien ; reste sous 5 000 caractères.
+Exemple : 床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+Texte :
+(colle ton texte ici)`,
+`Reescribe el texto chino del final en el formato de importación del sitio de mecanografía Glotkey. Responde solo con el texto reescrito, sin explicaciones ni bloques de código.
+Reglas:
+1. Divide en palabras separadas por un solo espacio; las expresiones comunes pueden ir juntas (p. ej. 明月光).
+2. Escribe cada palabra como hanzi|pinyin: minúsculas, sin tonos, sílabas juntas, ü como v (女 → nv) y la lectura que corresponda al contexto en caracteres con varias lecturas.
+3. Deja la puntuación al final de la palabra anterior y escribe el signo ASCII equivalente en el pinyin (，→ ,  。→ .  ？→ ?  ！→ !).
+4. Deja los números y las palabras en inglés tal cual, sin pinyin.
+5. No cambies el original ni añadas o quites nada; menos de 5000 caracteres en total.
+Ejemplo: 床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+Texto:
+(pega tu texto aquí)`,
+`Schreibe den chinesischen Text am Ende in das Importformat der Tipp-Website Glotkey um. Gib nur den umgeschriebenen Text aus, ohne Erklärung und ohne Codeblock.
+Regeln:
+1. In Wörter teilen, getrennt durch genau ein Leerzeichen; feste Wendungen dürfen zusammenbleiben (z. B. 明月光).
+2. Jedes Wort als Hanzi|Pinyin schreiben: kleingeschrieben, ohne Töne, Silben zusammen, ü als v (女 → nv), bei mehreren Lesungen die zum Kontext passende.
+3. Satzzeichen bleiben am Ende des vorigen Worts; im Pinyin das passende ASCII-Zeichen schreiben (，→ ,  。→ .  ？→ ?  ！→ !).
+4. Zahlen und englische Wörter unverändert lassen, ohne Pinyin.
+5. Original nicht ändern, nichts hinzufügen oder weglassen; insgesamt unter 5000 Zeichen.
+Beispiel: 床前|chuangqian 明月光，|mingyueguang, 疑是|yishi 地上霜。|dishangshuang.
+Text:
+(füge deinen Text hier ein)`]
+};
+let impOpen = false, impShownLang = '';
+const impStore = () => store.get(IMP_KEY, {});
+const impSaved = () => (impStore()[settings.lang] || '').trim();
+const KANA_ONLY = /^[ぁ-ゖァ-ヺー、。！？・「」『』（）〜]+$/;
+const HAS_CJK = /[㐀-鿿豈-﫿]/;
+/* kana → Hepburn romaji, the same spelling style the built-in data uses */
+let kanaRomaMap = null;   /* built on first use: KANA is defined further down */
+const kanaRoma = () => kanaRomaMap || (kanaRomaMap = (() => {
+  const H =new Set(['shi','chi','tsu','fu','ji','sha','shu','she','sho','cha','chu','che','cho','ja','ju','je','jo']);
+  const bad = new Set(['hu','si','ti','tu','zi','sya','syu','syo','tya','tyu','tyo','cya','cyu','cyo','zya','zyu','zyo','jya','jyu','jyo']);
+  const score = r => H.has(r) ? 0 : /^[xlcq]/.test(r) ? 3 : bad.has(r) ? 2 : 1;
+  const m = {};
+  for (const [r, k] of Object.entries(KANA)) if (!m[k] || score(r) < score(m[k]) || (score(r) === score(m[k]) && r.length < m[k].length)) m[k] = r;
+  return m;
+})());
+function kanaToRoma(s) {
+  s = toHira(s); let out = ''; const KANA_ROMA = kanaRoma();
+  const at = i => KANA_ROMA[s.slice(i, i + 2)] ? [KANA_ROMA[s.slice(i, i + 2)], 2] : KANA_ROMA[s[i]] ? [KANA_ROMA[s[i]], 1] : null;
+  for (let i = 0; i < s.length;) {
+    const c = s[i];
+    if (c === 'っ') { const n = at(i + 1); out += n ? (n[0].startsWith('ch') ? 't' : n[0][0]) : 'xtu'; i++; continue; }
+    if (c === 'ん') { const n = at(i + 1); out += n && /^[aiueoy]/.test(n[0]) ? "n'" : 'n'; i++; continue; }
+    if (c === 'ー') { out += '-'; i++; continue; }
+    const r = at(i);
+    if (r) { out += r[0]; i += r[1]; } else { out += { '、':',', '。':'.', '！':'!', '？':'?', '・':'/' }[c] || c; i++; }
+  }
+  return out;
+}
+/* Hangul → Revised Romanization with the common sound changes (liaison, nasalization, ㄹㄹ, aspiration) */
+const R_CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+const R_JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+const R_JONG = ['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+function koRoman(word) {
+  const sy = [...word].map(ch => { const n = ch.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? { c:Math.floor(n / 588), j:Math.floor(n % 588 / 28), f:n % 28 } : { ch }; });
+  let out = '', onset = null;
+  sy.forEach((s, i) => {
+    if (s.ch) { out += s.ch; onset = null; return; }
+    out += (onset !== null ? onset : R_CHO[s.c]) + R_JUNG[s.j]; onset = null;
+    const nx = sy[i + 1], f = s.f, snd = R_JONG[f];
+    if (!f) return;
+    if (!nx || nx.ch) { out += snd; return; }
+    const jc = KO_JONG[f], nc = nx.c;
+    if (nc === 11) {                                   /* next starts with ㅇ: the final moves over */
+      if (jc === 'ㅇ') { out += 'ng'; onset = ''; return; }
+      if (jc === 'ㅎ') { onset = ''; return; }
+      const sp = KO_SPLIT[jc];
+      if (sp) { out += R_JONG[KO_JONG.indexOf(sp[0])]; onset = sp[1] === 'ㅎ' ? '' : R_CHO[KO_CHO.indexOf(sp[1])]; return; }
+      onset = R_CHO[KO_CHO.indexOf(jc)]; return;
+    }
+    if (nc === 18 && 'ktp'.includes(snd)) { onset = snd; return; }                       /* 축하 → chuka */
+    if (jc === 'ㅎ' && [0, 3, 12].includes(nc)) { onset = { 0:'k', 3:'t', 12:'ch' }[nc]; return; } /* 좋고 → joko */
+    if (nc === 2 || nc === 6) {                                                           /* nasalization */
+      out += { k:'ng', t:'n', p:'m' }[snd] || snd;
+      if (snd === 'l' && nc === 2) onset = 'l';
+      return;
+    }
+    if (nc === 5 && (snd === 'l' || snd === 'n')) { out += 'l'; onset = 'l'; return; }      /* ㄹㄹ, ㄴㄹ → ll */
+    out += snd;
+  });
+  return out;
+}
+/* Turn pasted text into practice words for the current language and input; collects words that lack a reading. */
+function parseImport(text) {
+  const list = [], missing = [];
+  for (const tok of text.slice(0, IMP_MAX).trim().split(/\s+/)) {
+    if (!tok) continue;
+    const bar = tok.indexOf('|'), t0 = bar > 0 ? tok.slice(0, bar) : tok, r = bar > 0 ? tok.slice(bar + 1) : '';
+    if (prof.ime === 'ja') {
+      const k = r ? jaReadFix(romaToKana(r), t0) : KANA_ONLY.test(t0) ? toHira(t0) : !HAS_CJK.test(t0) ? t0 : null;
+      if (k === null) { missing.push(t0); continue; }
+      if (r) jdAddReading(k, t0);
+      else if (/[ァ-ヺ]/.test(t0)) {   /* katakana in a kana-only chunk (テレビを): make it a candidate, as a real IME would know the word */
+        jdAdd(k, t0);
+        (t0.match(/[ァ-ヺー]+/g) || []).forEach(run => jdAdd(toHira(run), run));
+      }
+      list.push({ text:t0, hint:jaHint(t0, k), read:k }); continue;
+    }
+    if (prof.ime) { list.push({ text:t0, hint:'' }); continue; }
+    if (prof.roman) {
+      const lang = settings.lang;
+      if (r) { list.push({ text:r, hint:t0 }); continue; }
+      if (lang === 'ko') { list.push({ text:koRoman(t0), hint:t0 }); continue; }
+      if (lang === 'ja' && KANA_ONLY.test(t0)) { list.push({ text:kanaToRoma(t0), hint:t0 }); continue; }
+      if (/^[\x21-\x7e]+$/.test(t0)) { list.push({ text:t0, hint:'' }); continue; }
+      missing.push(t0); continue;
+    }
+    const p = plainify(t0);
+    if (p) list.push({ text:p, hint:'' });
+  }
+  return { list, missing:[...new Set(missing)] };
+}
+function importList() {
+  const text = impSaved();
+  if (text) {
+    const { list, missing } = parseImport(text);
+    if (list.length && !missing.length) return list;
+    impMsg(missing.length ? t('impNeed', { list:missing.slice(0, 8).join(' ') }) : t('impEmpty'), 'err');
+  }
+  impOpen = true; renderImporter();
+  return makeQuote();   /* something to type while there is no usable text yet */
+}
+function impMsg(text, kind) { const el = $('#impMsg'); el.textContent = text || ''; el.className = 'note ' + (kind || ''); }
+function impNoteKey() {
+  if (prof.ime === 'ja') return 'impNoteJaIme';
+  if (prof.roman) return { zh:'impNoteZh', ja:'impNoteJa', ko:'impNoteKo' }[settings.lang];
+  return 'impNoteAny';
+}
+function renderImporter() {
+  const box = $('#importer'), ta2 = $('#impText');
+  box.hidden = !(settings.mode === 'import' && impOpen && statsView.hidden);
+  if (impShownLang !== settings.lang) { ta2.value = impStore()[settings.lang] || ''; impShownLang = settings.lang; impMsg(''); }
+  ta2.placeholder = t('impPh') + '\n' + IMP_EX[settings.lang];
+  $('#impNote').textContent = t(impNoteKey()) + ' ' + t('impLocal', { n:IMP_MAX });
+  $('#impCount').textContent = `${ta2.value.length} / ${IMP_MAX}`;
+  /* Japanese, and Chinese in direct input, need readings: offer the AI prompt */
+  const ai = settings.lang === 'ja' ? 'ja' : settings.lang === 'zh' && !prof.ime ? 'zh' : '';
+  $('#impAi').hidden = !ai;
+  if (ai) $('#aiPrompt').textContent = AI_PROMPT[ai][UI_IDX[uiLang]] || AI_PROMPT[ai][1];
+}
+$('#aiCopy').addEventListener('click', () => {
+  const pre = $('#aiPrompt'), say = (s, k) => { const m = $('#aiMsg'); m.textContent = s; m.className = 'note ' + (k || ''); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say(t('selected')); };
+  try { navigator.clipboard.writeText(pre.textContent).then(() => say(t('aiCopied'), 'ok'), fallback); } catch (e) { fallback(); }
+});
+$('#impText').addEventListener('input', () => { $('#impCount').textContent = `${$('#impText').value.length} / ${IMP_MAX}`; });
+$('#impUse').addEventListener('click', () => {
+  const text = $('#impText').value.trim().slice(0, IMP_MAX);
+  if (!text) { impMsg(t('impEmpty'), 'err'); return; }
+  prof = profile();
+  const { list, missing } = parseImport(text);
+  if (missing.length) { impMsg(t('impNeed', { list:missing.slice(0, 8).join(' ') }), 'err'); return; }
+  if (!list.length) { impMsg(t('impEmpty'), 'err'); return; }
+  const all = impStore(); all[settings.lang] = text; store.set(IMP_KEY, all);
+  impMsg(''); impOpen = false; settings.mode = 'import'; save();
+  renderConfig(); newTest(false);
+});
+
 function newTest(reuse) {
   clearInterval(timer); timer = null;
   prof = profile();
@@ -1129,17 +1552,19 @@ function newTest(reuse) {
   let list = null;
   if (reuse && test) list = test.words.map(w => ({ text:w.text, hint:w.hint, read:w.read }));
   else if (mode === 'quote') list = makeQuote();
+  else if (mode === 'import') list = importList();
   test = {
     mode, words:[], target:'', typed:'', started:false, finished:false, startTime:0,
     okKeys:0, badKeys:0, rawUnits:0, secRaw:0, secErr:0, secIdx:0, samples:[], lastPick:null, misses:{}
   };
-  if (!list) list = makeWords(mode === 'time' ? 90 : settings.words);
+  if (!list) list = makeWords(endless(mode) ? 90 : settings.words);
   charEls = []; scrollPx = 0;
+  $('#finishBtn').hidden = mode !== 'inf';
   inner.textContent = ''; inner.style.transform = 'translateY(0)';
   inner.appendChild(caret);
   wordsEl.lang = prof.L.code; ta.lang = prof.L.code;
   wordsEl.dataset.lang = settings.lang;
-  appendWords(list, mode !== 'time');
+  appendWords(list, !endless(mode));
   composing = false; ta.blur(); ta.value = '';
   imeReset();
   compEl.className = prof.ime ? 'comp ime' : 'comp'; compEl.dataset.lang = settings.lang;
@@ -1178,12 +1603,14 @@ function appendWords(list, closeLast) {
 }
 
 /* ---------------- layout & caret ---------------- */
+/* Short screens (landscape phones) show at most two lines so the text stays on screen. */
+const lines = () => innerHeight < 500 ? Math.min(visibleLines, 2) : visibleLines;
 function layout() {
   const first = inner.querySelector('.w');
   if (!first) return;
   const gap = parseFloat(getComputedStyle(inner).rowGap) || 0;
   lineStep = first.offsetHeight + gap;
-  wordsEl.style.height = (lineStep * visibleLines - gap + 2) + 'px';
+  wordsEl.style.height = (lineStep * lines() - gap + 2) + 'px';
   scrollPx = -1; place();
 }
 function place() {
@@ -1198,7 +1625,7 @@ function place() {
   caret.style.setProperty('--cw', r.width + 'px'); caret.style.setProperty('--ch', r.height + 'px');
   const wy = el.closest('.w').getBoundingClientRect().top - ir.top;
   const line = Math.round(wy / lineStep);
-  const keep = visibleLines > 2 ? 1 : 0;
+  const keep = lines() > 2 ? 1 : 0;
   const target = Math.max(0, line - keep) * lineStep;
   if (target !== scrollPx) { scrollPx = target; inner.style.transform = `translateY(${-target}px)`; }
   const sr = stage.getBoundingClientRect(), br = wordsEl.getBoundingClientRect();
@@ -1258,10 +1685,10 @@ function applyTyped(v) {
   test.typed = v;
   paint(p, Math.max(old.length, v.length));
   if (added) click(anyBad);
-  if (test.mode === 'time' && t.length - v.length < 80) appendWords(makeWords(30), false);
+  if (endless(test.mode) && t.length - v.length < 80) appendWords(makeWords(30), false);
   if (v.length !== old.length) document.body.classList.add('typing');
   place(); wake(); updateLive();
-  if (test.mode !== 'time' && v.length >= t.length) finish();
+  if (!endless(test.mode) && v.length >= t.length) finish();
 }
 ta.addEventListener('compositionstart', () => {
   if (test.finished) return;
@@ -1297,13 +1724,18 @@ ta.addEventListener('keydown', e => {
     return;
   }
   if (comp) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && test.mode === 'inf') { e.preventDefault(); endInfinite(); return; }
   if (prof.ime && !test.finished && imeKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Escape') { e.preventDefault(); newTest(true); return; }
   if (e.key === 'Enter') { e.preventDefault(); return; }
   if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)) e.preventDefault();
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') e.preventDefault();
 });
-ta.addEventListener('focus', () => { stage.classList.add('focused'); });
+ta.addEventListener('focus', () => {
+  stage.classList.add('focused');
+  /* on short screens bring the text into view when typing starts */
+  if (innerHeight < 640) { const r = stage.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ block:'start', behavior:'smooth' }); }
+});
 ta.addEventListener('blur', () => { stage.classList.remove('focused'); document.body.classList.remove('typing'); });
 stage.addEventListener('mousedown', e => { if (!drawer.hidden) return; e.preventDefault(); focusInput(); });
 stage.addEventListener('touchend', () => focusInput());
@@ -1768,7 +2200,7 @@ function imeKey(e) {
   if (!handled) return false;
   if (k.length === 1 || k === 'Dead') ensureStarted();
   /* Korean has no "confirm" key: once the last syllable of a fixed-length text is right, commit it so the test can end. */
-  if (prof.ime === 'ko' && test.mode !== 'time' && !test.finished) {
+  if (prof.ime === 'ko' && !endless(test.mode) && !test.finished) {
     const s = koStr(ime.ko), t = test.target;
     if (s && test.typed.length === t.length - 1 && t.endsWith(s)) { ime.ko = koEmpty(); ime.hist = []; imeCommit(s); }
   }
@@ -1798,6 +2230,7 @@ function tickTimer() {
 function updateLive() {
   const s = elapsed();
   if (test.mode === 'time') liveMain.textContent = Math.max(0, Math.ceil(settings.time - s));
+  else if (test.mode === 'inf') { const n = Math.floor(s); liveMain.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; }
   else if (test.mode === 'words') {
     const done = test.words.filter(w => w.start + w.text.length <= test.typed.length).length;
     liveMain.textContent = `${done}/${test.words.length}`;
@@ -1870,15 +2303,24 @@ function finish() {
   drawChart(test.samples);
   $('#nextBtn').focus({ preventScroll:true });
 }
+/* Endless mode ends only when you say so: the Finish button or Ctrl+Enter. */
+function endInfinite() {
+  if (!test || test.mode !== 'inf' || !test.started || test.finished) return;
+  if (prof.ime === 'ja' && jaHas()) jaCommitAll();   /* keep what is still being composed */
+  else if (prof.ime === 'ko' && koStr(ime.ko)) { const s = koStr(ime.ko); ime.ko = koEmpty(); imeCommit(s); }
+  finish();
+}
+$('#finishBtn').addEventListener('click', endInfinite);
+const modeName = (m, amt) => m === 'time' ? `${amt} ${t('secUnit')}` : m === 'words' ? `${amt} ${t('wordUnit')}` : t({ quote:'mQuote', inf:'mInf', import:'mImport' }[m] || 'mQuote');
 function cfgKey() {
-  return [settings.lang, test.mode, test.mode === 'time' ? settings.time : test.mode === 'words' ? settings.words : 'q', prof.accents && settings.fold ? 'fold' : '']
+  return [settings.lang, test.mode, test.mode === 'time' ? settings.time : test.mode === 'words' ? settings.words : test.mode === 'quote' ? 'q' : test.mode, prof.accents && settings.fold ? 'fold' : '']
     .concat(prof.ime ? ['ime'] : [], prof.ime === 'ja' && settings.jaKana === 'kana' ? ['kana'] : []).join(':');
 }
 function cfgLabel() {
   const L = prof.L; let s = L.name;
   if (prof.ime) s += ' · ' + t(IME_SCHEME[prof.ime]) + (prof.ime === 'ja' ? ' · ' + t(settings.jaKana === 'kana' ? 'jaKana' : 'jaRoma') : '');
   else if (L.scheme) s += ' · ' + t(L.scheme);
-  s += ' · ' + (test.mode === 'time' ? `${settings.time} ${t('secUnit')}` : test.mode === 'words' ? `${settings.words} ${t('wordUnit')}` : t('mQuote'));
+  s += ' · ' + modeName(test.mode, test.mode === 'time' ? settings.time : settings.words);
   return s;
 }
 
@@ -1973,7 +2415,18 @@ function renderConfig() {
   }
   if (prof.ime === 'ja') group('jakb', t('jaKb'), [['roma', t('jaRoma')], ['kana', t('jaKana')]], settings.jaKana, v => { settings.jaKana = v; });
   const mode = settings.mode;
-  group('mode', t('mode'), [['time', t('mTime')], ['words', t('mWords')], ['quote', t('mQuote')]], mode, v => { settings.mode = v; });
+  group('mode', t('mode'), [['time', t('mTime')], ['words', t('mWords')], ['quote', t('mQuote')], ['inf', t('mInf')], ['import', t('mImport')]], mode, v => {
+    settings.mode = v;
+    if (v === 'import') impOpen = !impSaved();   /* first time: open the paste box */
+  });
+  if (mode === 'import') {
+    const g = document.createElement('div'); g.className = 'grp';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt tog'; b.id = 'tog-impedit';
+    b.textContent = t('impEdit'); b.setAttribute('aria-pressed', String(impOpen));
+    b.addEventListener('click', () => { impOpen = !impOpen; renderConfig(); if (impOpen) $('#impText').focus(); else focusInput(); });
+    g.appendChild(b); cfgEl.appendChild(g);
+  }
+  renderImporter();
   if (mode === 'time') group('time', t('secs'), TIMES.map(n => [n, String(n)]), settings.time, v => { settings.time = v; });
   if (mode === 'words') group('count', t('count'), COUNTS.map(n => [n, String(n)]), settings.words, v => { settings.words = v; });
   if (prof.accents) {
@@ -1983,7 +2436,18 @@ function renderConfig() {
     cfgEl.appendChild(g);
   }
   renderTip();
+  requestAnimationFrame(markScroll);
 }
+/* On narrow screens a settings row scrolls sideways; fade its right edge while there is more to see. */
+function markScroll() {
+  cfgEl.querySelectorAll('.grp').forEach(g => {
+    const upd = () => g.classList.toggle('scrolls', g.scrollWidth - g.clientWidth - g.scrollLeft > 2);
+    if (!g.dataset.sw) { g.dataset.sw = '1'; g.addEventListener('scroll', upd, { passive:true }); }
+    upd();
+  });
+}
+window.addEventListener('resize', () => markScroll());
+const infTip = () => settings.mode === 'inf' ? ' ' + t('infHint', { key:'<kbd>Ctrl</kbd>+<kbd>Enter</kbd>' }) : '';
 function renderTip() {
   const row = TIPS[settings.lang] || TIPS.en;
   const tip = $('#tip'); tip.classList.remove('warn');
@@ -1992,12 +2456,12 @@ function renderTip() {
     const r = IME_TIPS[prof.ime];
     const L = row => row[UI_IDX[uiLang]] || row[1];
     const head = prof.ime === 'ja' ? L(IME_TIPS[settings.jaKana === 'kana' ? 'jaKana' : 'jaRoma']) + ' ' : '';
-    tip.innerHTML = head + L(r) + ' ' + t('imePriv') + ' ' + t('tabHint', { tab:nextKbd() });
+    tip.innerHTML = head + L(r) + ' ' + t('imePriv') + ' ' + t('tabHint', { tab:nextKbd() }) + infTip();
     $('#footNext').innerHTML = nextKbd();
     return;
   }
   const na = settings.input === 'ime' ? t(settings.lang === 'zh' ? 'imeNAzh' : 'imeNA', { lang:prof.L.name }) + ' ' : '';
-  tip.innerHTML = na + (row[UI_IDX[uiLang]] || row[1]) + ' ' + t('tabHint', { tab:nextKbd() });
+  tip.innerHTML = na + (row[UI_IDX[uiLang]] || row[1]) + ' ' + t('tabHint', { tab:nextKbd() }) + infTip();
   $('#footNext').innerHTML = nextKbd();
 }
 
@@ -2268,7 +2732,7 @@ function fmtDur(secs) {
   return h ? t('dur', { h, m:m % 60 }) : t('durM', { m });
 }
 function recSetup(r) {
-  return r.mode === 'time' ? `${r.amt} ${t('secUnit')}` : r.mode === 'words' ? `${r.amt} ${t('wordUnit')}` : t('mQuote');
+  return modeName(r.mode, r.amt);
 }
 function fmtDate(ts) {
   try { return new Date(ts).toLocaleString(UI_HTML_LANG[uiLang], { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }
@@ -2383,7 +2847,7 @@ const statsBtn = $('#statsBtn');
 function openStats() {
   if (test && test.started && !test.finished) newTest(true);
   ta.blur(); clearInterval(timer); timer = null;
-  stage.hidden = true; results.hidden = true; $('#tip').hidden = true; cfgEl.hidden = true;
+  stage.hidden = true; results.hidden = true; $('#tip').hidden = true; cfgEl.hidden = true; $('#importer').hidden = true;
   statsView.hidden = false; statsBtn.setAttribute('aria-pressed', 'true');
   $('#svConfirm').hidden = true; $('#svDump').hidden = true; $('#svMsg').textContent = '';
   if (statsLang !== 'all' && !LANGS[statsLang]) statsLang = 'all';
@@ -2392,7 +2856,7 @@ function openStats() {
   window.scrollTo(0, 0);
 }
 function closeStats() {
-  statsView.hidden = true; statsBtn.setAttribute('aria-pressed', 'false'); cfgEl.hidden = false;
+  statsView.hidden = true; statsBtn.setAttribute('aria-pressed', 'false'); cfgEl.hidden = false; renderImporter();
   if (test && test.finished) results.hidden = false;
   else { stage.hidden = false; $('#tip').hidden = false; layout(); focusInput(); }
 }
