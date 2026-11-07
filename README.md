@@ -27,6 +27,29 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
 - **Ignore accents:** on by default for French, Spanish and German, so `e` counts for `é`, `n` for `ñ`, and `ß` is spelled `ss`. Turn it off to practise the real letters.
 - **Results page:** speed (WPM), accuracy, raw speed, consistency, and a per-second chart with error markers. For CJK it also shows your speed in the original script (characters per minute).
 
+### Simulated input method (optional)
+A second input mode, **Input → Simulated IME**, sits alongside the default direct mode. You still type on an ordinary English keyboard with no system input method turned on. Glotkey simulates the real keyboard or IME of the language inside the page, so practice feels like typing that language for real. The text you type toward is the original script, and accents must be exact.
+
+- **日本語: romaji kana IME.**
+  - Romaji turns into underlined, unconfirmed kana as you type. It handles `kk` → `っk`, `nn` / `n'` → `ん`, `kya`-style combinations, and `-` → `ー`.
+  - `Space` or `Tab` converts to a candidate list built from the word list plus common homophones (天気 / 転機, 朝 / 麻 …).
+  - `Space`, `Tab`, `Shift+Tab` or `↑↓` move through candidates, `1`–`9` pick one directly, and `Enter` commits.
+  - `Esc` or `Backspace` cancels a conversion. `F7` / `F6` switch to katakana / hiragana.
+- **한국어: Dubeolsik (두벌식) keyboard.**
+  - Each key is a jamo (`q` → ㅂ, `w` → ㅈ …), and `Shift` gives the double consonants (ㅃ ㅉ ㄸ ㄲ ㅆ) and ㅒ ㅖ.
+  - Syllables assemble as you type, including compound vowels and finals. A final consonant moves to the next syllable when a vowel follows (닭 + ㅏ → 달가).
+  - `Backspace` removes one jamo at a time.
+- **Français / Español / Deutsch: US-International dead keys.**
+  - Press `'` `` ` `` `^` `"` `~` and then a letter: `' e` → é, `` ` a`` → à, `^ o` → ô, `" u` → ü, `~ n` → ñ, `' c` → ç.
+  - For the mark itself, including the apostrophe in *l'oiseau*, press the dead key and then `Space`.
+  - `AltGr` (`Ctrl+Alt` on Windows, `Option` on Mac) + `s` / `/` / `1` gives ß / ¿ / ¡.
+  - "Ignore accents" is off in this mode.
+- **English and 中文** have no simulated IME. The option is greyed out with an explanation, and those languages keep direct input.
+- **Scoring** counts the target characters you commit. Speed is shown as WPM (committed characters ÷ 5 per minute), with characters per minute in the original script for Japanese and Korean. Picking a wrong candidate counts as an error.
+- **Separate stats:** IME results are recorded separately (personal bests, history and missed characters). The stats dashboard has a **Direct / Simulated IME** switch.
+- The candidate list and unconfirmed text are styled with the theme's own colors, so they match every preset and custom theme.
+- **Availability:** this mode is in the international build (`site/`) only for now.
+
 ### Your stats, per language
 - **Local dashboard:** every finished test is saved in your browser. Filter by language or view everything together.
 - **What it shows:**
@@ -58,11 +81,21 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
 | Español | the text (accents optional) | — |
 | Deutsch | the text (umlauts optional, `ß` → `ss`) | — |
 
+In **Simulated IME** mode:
+
+| Practice language | Simulated input | You produce | Shown above the word |
+|---|---|---|---|
+| 日本語 Japanese | Romaji kana IME | 漢字・かな (convert and confirm) | reading in kana |
+| 한국어 Korean | Dubeolsik keyboard | 한글 | — |
+| Français / Español / Deutsch | US-International dead keys | the text with exact accents | — |
+| English / 中文 | not available (direct input) | — | — |
+
 ## Keyboard shortcuts
 
 | Key | Action |
 |---|---|
 | `Tab` | New text |
+| `Shift+Tab` | New text in the Japanese simulated IME, where `Tab` belongs to the IME (convert and pick candidates). It only starts a new text while nothing is being composed. |
 | `Esc` | Retry the same text, or close the stats and customizer panels |
 
 ## Run it locally
@@ -94,7 +127,7 @@ netlify.toml     Tells Netlify to publish the site/ folder
 
 ## Privacy
 
-Glotkey has no accounts, no analytics and no backend. Settings, best scores and the stats dashboard are stored in your browser's `localStorage`. Clearing site data or switching devices starts you fresh.
+Glotkey has no accounts, no analytics and no backend. Settings, best scores and the stats dashboard are stored in your browser's `localStorage`. Clearing site data or switching devices starts you fresh. The simulated input method only converts the keys you press in the practice box on this page. It does not record or send them anywhere.
 
 ## License
 
