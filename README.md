@@ -26,6 +26,7 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
   - **Quote:** proverbs and classic lines, with pinyin or romaji readings for the CJK languages.
   - **Endless:** no limit; words keep coming and the clock counts up. Press `Ctrl+Enter` or click **Finish** to see your result.
   - **Import:** practise on your own text (see below).
+- **Two difficulties:** *Normal* draws from a larger list of everyday words. *Hard* switches to four-character idioms (成语) for Chinese, 四字熟語 and literary words for Japanese, 사자성어 and literary words for Korean, and literary or rarely used words for English, French, Spanish and German. Hard results are recorded separately. It applies to the Time, Words and Endless modes.
 - **Ignore accents:** on by default for French, Spanish and German, so `e` counts for `é`, `n` for `ñ`, and `ß` is spelled `ss`. Turn it off to practise the real letters.
 - **Results page:** speed (WPM), accuracy, raw speed, consistency, and a per-second chart with error markers. For CJK it also shows your speed in the original script (characters per minute).
 
@@ -58,11 +59,20 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
   - **Predictions:** after two kana, likely words appear under the text. `Tab` / `↓` select one and `Enter` commits it.
   - **F6–F10:** hiragana, katakana, half-width katakana, full-width letters and half-width letters.
   - Candidates come from the word list, every sentence chunk, and common homophones (天気 / 転機, 朝 / 麻 …).
-- **한국어: Dubeolsik (두벌식) keyboard.**
+- **한국어: Dubeolsik (두벌식) keyboard, shown the way the Windows Korean IME shows it.**
+  - The syllable being composed appears inline at the caret, highlighted and underlined.
+  - **Right Alt is the 한/영 key:** it switches between Hangul and English letters. The badge at the top right of the text shows 가 or A, and you can also click it.
   - Each key is a jamo (`q` → ㅂ, `w` → ㅈ …), and `Shift` gives the double consonants (ㅃ ㅉ ㄸ ㄲ ㅆ) and ㅒ ㅖ.
   - Syllables assemble as you type, including compound vowels and finals. A final consonant moves to the next syllable when a vowel follows (닭 + ㅏ → 달가).
   - `Backspace` removes one jamo at a time.
-- **Français / Español / Deutsch: US-International dead keys.**
+- **Français / Español / Deutsch: the keyboard Windows ships for each language** (default), chosen under **Keyboard**:
+  - **Français: AZERTY.** `A`↔`Q`, `Z`↔`W`, `M` sits right of `L`. `é è ç à` are on `2 7 9 0`, digits need `Shift`, `^` and `¨` are dead keys right of `P`, and `AltGr` gives `@ # { [ | \ ] } €`.
+  - **Español: Spanish layout.** `ñ` is right of `L`, `´` and `¨` are dead keys next to it, `` ` `` and `^` are dead keys right of `P`, `ç` has its own key, and `¡ ¿` are on the key left of Backspace.
+  - **Deutsch: QWERTZ.** `Z`↔`Y`, `ü ö ä` are right of `P` and `L`, `ß` is right of `0`, and `´` `` ` `` `^` are dead keys.
+  - Keys are matched by position, so this works on any physical keyboard. Dead keys behave as on Windows: the mark first, then the letter; `Space` gives the mark itself.
+  - **Key map:** an on-screen keyboard shows the layout and lights up the key you press. Turn it off with the **Key map** button. It is also available for Korean and for Japanese kana input.
+  - A badge at the top right of the text shows the active layout (FRA / ESP / DEU), like the language indicator on the Windows taskbar.
+- **Français / Español / Deutsch: US-International dead keys** (switch **Keyboard** to *US-Intl*).
   - Press `'` `` ` `` `^` `"` `~` and then a letter: `' e` → é, `` ` a`` → à, `^ o` → ô, `" u` → ü, `~ n` → ñ, `' c` → ç.
   - For the mark itself, including the apostrophe in *l'oiseau*, press the dead key and then `Space`.
   - `AltGr` (`Ctrl+Alt` on Windows, `Option` on Mac) + `s` / `/` / `1` gives ß / ¿ / ¡.
@@ -84,6 +94,9 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
 - **Copy all data** as JSON, or clear it with one confirmed click.
 
 ### Look and feel
+- **A clean typing page:** the header has just three controls: the Standard / Zen switch, Stats, and **Settings**. Style, interface language, key sounds and the customizer live in the Settings panel.
+- **One compact button per setting:** practice language, mode and length open a small menu; two-state settings (input method, Japanese keys, keyboard, key map, difficulty, ignore accents) flip with one click.
+- **Smooth motion:** typed letters pop in, wrong ones shake, the caret pulses on every key, menus open with a soft spring, values slide when they change, and switching style cross-fades the page. Turn "Smooth motion" off in the customizer, or let your system's reduced-motion setting do it.
 - **Six style presets:** Minimal (follows your light or dark system theme), Gallery, Obsidian, Aurora, Dawn and Celadon.
 - **Customizer:**
   - Colors, font (7 families), text size, alignment, visible lines, caret shape, caret smoothing and background effects.
@@ -116,15 +129,14 @@ In **Simulated IME** mode:
 |---|---|---|---|
 | 日本語 Japanese | MS-IME style IME, romaji or JIS kana keys | 漢字・かな (convert and confirm) | reading in kana |
 | 한국어 Korean | Dubeolsik keyboard | 한글 | — |
-| Français / Español / Deutsch | US-International dead keys | the text with exact accents | — |
+| Français / Español / Deutsch | Windows AZERTY / Spanish / QWERTZ layout, or US-International dead keys | the text with exact accents | — |
 | English / 中文 | not available (direct input) | — | — |
 
 ## Keyboard shortcuts
 
 | Key | Action |
 |---|---|
-| `Tab` | New text |
-| `Shift+Tab` | New text in the Japanese simulated IME, where `Tab` belongs to the IME (predictions and candidates). It only starts a new text while nothing is being composed. |
+| `Shift+Tab` | New text, in every language and input mode. (Plain `Tab` belongs to the Japanese IME for predictions and candidates. While Japanese text is being composed, `Shift+Tab` steps back through candidates instead.) |
 | `Ctrl+Enter` | Finish an Endless session |
 | `Esc` | Retry the same text, or close the stats and customizer panels |
 
