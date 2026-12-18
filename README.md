@@ -1,6 +1,6 @@
 # Glotkey
 
-> **A typing trainer for seven languages that you type on a plain keyboard, with no input method.** Chinese is typed as pinyin, Japanese as romaji and Korean as romanized Hangul, with the original script shown above every word. Want the real thing? An optional simulated IME lets you practise Japanese conversion, the Korean Dubeolsik keyboard and European dead keys, still with no system input method. Everything runs in your browser: no sign-up, no server, and your stats never leave your device.
+> **Practise seven languages on one keyboard.** Type pinyin beneath Chinese words or turn on the built-in input method to choose and commit Chinese characters. No account required. Your practice history stays in your browser.
 
 **🌐 [English](./README.md) · [中文](./README.zh-CN.md)**
 
@@ -9,17 +9,17 @@
 [![No build step](https://img.shields.io/badge/build-none-555)](#run-it-locally)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img width="1000" alt="Glotkey typing screen: Japanese words typed as romaji, with kanji shown above" src="docs/screenshot.png" />
+![Chinese practice showing 键盘 as the first candidate for jianpan](docs/pinyin.png)
 
-## Why Glotkey?
+## Try your first round
 
-Most typing sites are English-first, and practising Chinese, Japanese or Korean usually means fighting an input method. Glotkey skips the input method: you type the romanization directly, and the characters you are learning sit right above the letters. That turns typing practice into vocabulary practice for language learners, while staying a clean, fast typing test for everyone else.
+Choose Chinese and Time. Keep your system keyboard in English. With the IME off, type `jianpan` for 键盘 and press Space between words. With the IME on, type the same letters and press Space to confirm the highlighted candidate. Press `Shift+Tab` for a fresh set.
 
 ## Features
 
 ### Typing
 - **Seven practice languages:** English, 中文 (pinyin), 日本語 (romaji), 한국어 (Revised Romanization), Français, Español, Deutsch.
-- **No input method needed:** CJK languages are typed in romanization, with the original script shown above every word.
+- **Direct input** centres Chinese, Japanese and Korean words above their romanized readings.
 - **Five modes:**
   - **Time:** 15, 30, 60, 90 or 120 seconds.
   - **Words:** 10, 25, 50 or 100 words.
@@ -27,6 +27,7 @@ Most typing sites are English-first, and practising Chinese, Japanese or Korean 
   - **Endless:** no limit; words keep coming and the clock counts up. Press `Ctrl+Enter` or click **Finish** to see your result.
   - **Import:** practise on your own text (see below).
 - **Two difficulties:** *Normal* draws from a larger list of everyday words. *Hard* switches to four-character idioms (成语) for Chinese, 四字熟語 and literary words for Japanese, 사자성어 and literary words for Korean, and literary or rarely used words for English, French, Spanish and German. Hard results are recorded separately. It applies to the Time, Words and Endless modes.
+- **Normal Chinese** mixes everyday vocabulary, internet slang, loanwords and names. A shuffled set of 50 contains 15 single characters, 19 two-character words, 15 three-character words and one four-character word.
 - **Ignore accents:** on by default for French, Spanish and German, so `e` counts for `é`, `n` for `ñ`, and `ß` is spelled `ss`. Turn it off to practise the real letters.
 - **Results page:** speed (WPM), accuracy, raw speed, consistency, and a per-second chart with error markers. For CJK it also shows your speed in the original script (characters per minute).
 
@@ -39,6 +40,7 @@ Pick **Mode → Import**, paste an article (up to 5,000 characters) and press **
 | 한국어, direct input | Any Hangul. It is romanized automatically (Revised Romanization with liaison, nasalization, ㄹㄹ and aspiration). Write `한글\|roman` to override. |
 | 한국어, simulated IME | Any Hangul. |
 | 中文, direct input | Each word as `汉字\|pinyin`, e.g. `你好\|nihao 世界\|shijie`. |
+| 中文, simulated IME | Paste Chinese directly. Separate and annotate special readings, e.g. `重庆\|chongqing`. |
 | 日本語, direct input | Words with kanji as `漢字\|romaji`. Kana-only words are romanized automatically. |
 | 日本語, simulated IME | Words with kanji as `漢字\|romaji` so they can be converted. Kana-only words need nothing, and spaces are separators only. |
 
@@ -47,7 +49,9 @@ Words that still need a reading are listed when you press **Use this text**.
 **Let your own AI add the readings.** For Japanese, and for Chinese in direct input, the import panel has a section called **Add readings with your own AI**. It holds a ready-made prompt in your interface language. Copy it, add your article at the end, send it to the model you use (Claude, ChatGPT …), and paste the answer back. The prompt spells out exactly the format Glotkey reads: bunsetsu or words split by spaces, `original|reading`, Hepburn romaji or toneless pinyin, and punctuation kept at the end of a chunk. Glotkey itself never calls an AI.
 
 ### Simulated input method (optional)
-A second input mode, **Input → Simulated IME**, sits alongside the default direct mode. You still type on an ordinary English keyboard with no system input method turned on. Glotkey simulates the real keyboard or IME of the language inside the page, so practice feels like typing that language for real. The text you type toward is the original script, and accents must be exact.
+In Standard, turn on the IME switch in the toolbar. In Zen, open the sliders icon at the top right to find the same switch. Blue means on. Keep your system keyboard in English. Scoring uses the characters you commit.
+
+- **Chinese Pinyin** accepts full syllables without tones. Use `v` for `ü`. Move with `↑` / `↓`, confirm with Space or Enter, select directly with `1–5`, and page with `-` / `=`. Use the left and right arrows to edit pinyin or Esc to cancel composition.
 
 <img width="1000" alt="Japanese simulated IME: the candidate window is open on きもち, offering 気持ち, きもち and キモチ" src="docs/screenshot-ime.png" />
 
@@ -77,8 +81,8 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
   - For the mark itself, including the apostrophe in *l'oiseau*, press the dead key and then `Space`.
   - `AltGr` (`Ctrl+Alt` on Windows, `Option` on Mac) + `s` / `/` / `1` gives ß / ¿ / ¡.
   - "Ignore accents" is off in this mode.
-- **English and 中文** have no simulated IME. The option is greyed out with an explanation, and those languages keep direct input.
-- **Scoring** counts the target characters you commit. Speed is shown as WPM (committed characters ÷ 5 per minute), with characters per minute in the original script for Japanese and Korean. Picking a wrong candidate counts as an error.
+- **English** uses direct input only. The IME switch is disabled.
+- **Scoring** counts committed characters. Five correct characters per minute equal 1 WPM. Incorrect candidate selections count as errors.
 - **Separate stats:** IME results are recorded separately (personal bests, history and missed characters). The stats dashboard has a **Direct / Simulated IME** switch.
 - The candidate list and unconfirmed text are styled with the theme's own colors, so they match every preset and custom theme.
 - **Availability:** this mode is in the international build (`site/`) only for now.
@@ -94,12 +98,12 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
 - **Copy all data** as JSON, or clear it with one confirmed click.
 
 ### Look and feel
-- **A clean typing page:** the header has just three controls: the Standard / Zen switch, Stats, and **Settings**. Style, interface language, key sounds and the customizer live in the Settings panel.
-- **One compact button per setting:** practice language, mode and length open a small menu; two-state settings (input method, Japanese keys, keyboard, key map, difficulty, ignore accents) flip with one click.
-- **Smooth motion:** typed letters pop in, wrong ones shake, the caret pulses on every key, menus open with a soft spring, values slide when they change, and switching style cross-fades the page. Turn "Smooth motion" off in the customizer, or let your system's reduced-motion setting do it.
-- **Six style presets:** Minimal (follows your light or dark system theme), Gallery, Obsidian, Aurora, Dawn and Celadon.
+- **Practice toolbar** lets you choose language, mode and length. The IME and Hard switches turn blue when enabled.
+- **Top right** opens Stats via the chart icon and Settings via the gear. In the white Minimal preset, hide the progress bar below WPM without shifting the text.
+- **Typing animations** include automatic, fade, rise, scale and off. Smooth caret motion has its own switch.
+- **Six presets** include Minimal, Gallery, Obsidian, Aurora, Dawn and Celadon. Minimal uses soft grey highlights on white to show typing progress.
 - **Customizer:**
-  - Colors, font (7 families), text size, alignment, visible lines, caret shape, caret smoothing and background effects.
+  - Adjust colours, font, size, alignment, line count, caret shape and background effects.
   - Share your theme with a short `TG1.` code that friends paste in to import.
 - **Buttons stay put:** every preset uses the same font, size and spacing for its controls, so switching styles never moves a button. Presets still bring their own text, number and heading fonts.
 - **Fits any screen:**
@@ -107,7 +111,7 @@ A second input mode, **Input → Simulated IME**, sits alongside the default dir
   - Landscape phones and short windows (two text lines, and the text scrolls into view when you start typing).
   - Tablets.
   - Large and ultrawide monitors (everything scales up and stays centred).
-- **Standard / Zen switch:** Zen hides everything except the text, the counter and the language row.
+- **Standard and Zen layouts** keep the text in place during transitions. Zen tucks the toolbar into the sliders menu at the top right.
 - **Interface in seven languages:** it follows your browser language and can be switched any time.
 - **Key sounds:** each preset has its own sound, and they are off by default.
 
@@ -130,7 +134,8 @@ In **Simulated IME** mode:
 | 日本語 Japanese | MS-IME style IME, romaji or JIS kana keys | 漢字・かな (convert and confirm) | reading in kana |
 | 한국어 Korean | Dubeolsik keyboard | 한글 | — |
 | Français / Español / Deutsch | Windows AZERTY / Spanish / QWERTZ layout, or US-International dead keys | the text with exact accents | — |
-| English / 中文 | not available (direct input) | — | — |
+| 中文 | Full pinyin with candidates | Chinese characters | Pinyin |
+| English | Direct input only | — | — |
 
 ## Keyboard shortcuts
 
@@ -138,7 +143,7 @@ In **Simulated IME** mode:
 |---|---|
 | `Shift+Tab` | New text, in every language and input mode. (Plain `Tab` belongs to the Japanese IME for predictions and candidates. While Japanese text is being composed, `Shift+Tab` steps back through candidates instead.) |
 | `Ctrl+Enter` | Finish an Endless session |
-| `Esc` | Retry the same text, or close the stats and customizer panels |
+| `Esc` | Cancel composition, close a panel or retry the current set. |
 
 ## Run it locally
 
